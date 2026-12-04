@@ -1,0 +1,23 @@
+<svg viewBox="0 0 80 88" class="h-16 w-[3.65rem] drop-shadow-sm" aria-hidden="true">
+  <defs>
+    <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" [attr.stop-color]="art().from" />
+      <stop offset="100%" [attr.stop-color]="art().to" />
+    </linearGradient>
+  </defs>
+  <polygon points="40,2 76,22 76,66 40,86 4,66 4,22" [attr.fill]="'url(#' + gradientId + ')'" />
+  <polygon points="40,2 76,22 40,30 4,22" fill="#fff" fill-opacity="0.22" />
+  <g transform="translate(24,28)">
+    @for (mark of art().marks; track $index) {
+      <path
+        [attr.d]="mark.d"
+        [attr.fill]="mark.stroke ? 'none' : (mark.fill || '#fff')"
+        [attr.stroke]="mark.stroke || null"
+        [attr.stroke-width]="mark.stroke ? (mark.width || 2) : null"
+        [attr.stroke-linecap]="mark.stroke ? 'round' : null"
+        [attr.stroke-linejoin]="mark.stroke ? 'round' : null"
+        [attr.fill-rule]="mark.rule || null"
+      />
+    }
+  </g>
+</svg>

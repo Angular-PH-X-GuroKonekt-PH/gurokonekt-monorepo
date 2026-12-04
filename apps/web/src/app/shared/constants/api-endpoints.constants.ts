@@ -25,6 +25,10 @@ export const API_ENDPOINTS = {
     list: '/auth/passkeys',
     byId: (passkeyId: string) => `/auth/passkeys/${passkeyId}`,
   },
+  badges: {
+    me: '/badges/me',
+    featured: '/badges/me/featured',
+  },
   user: {
     profile: '/user/profile',
     updateProfile: '/user/profile',

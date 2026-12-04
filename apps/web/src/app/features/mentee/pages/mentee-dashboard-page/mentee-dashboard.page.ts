@@ -17,6 +17,7 @@ import { GreetingCard } from '../../../../shared/components/greeting-card/greeti
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { MentorRecommendedCard } from '../../../mentor/components/mentor-recommended-card/mentor-recommended-card';
 import { MenteeDashboardBookingWidget } from '../../components/mentee-dashboard-booking-widget/mentee-dashboard-booking-widget';
+import { AchievementsSectionComponent } from '../../../../core/profile/components/achievements-section/achievements-section.component';
 import { AuthSelectors } from '../../../../core/auth/store/auth.selectors';
 import { UserTimezoneService } from '../../../../shared/services/user-timezone.service';
 
@@ -28,6 +29,7 @@ import { UserTimezoneService } from '../../../../shared/services/user-timezone.s
     IconComponent,
     MentorCardListSkeleton,
     MenteeDashboardBookingWidget,
+    AchievementsSectionComponent,
   ],
   templateUrl: './mentee-dashboard.page.html',
 })

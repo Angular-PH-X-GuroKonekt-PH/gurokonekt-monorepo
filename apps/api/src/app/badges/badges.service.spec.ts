@@ -129,6 +129,14 @@ describe('BadgesService', () => {
         status: 'COMPLETED',
         isDeleted: false,
       });
+      // Five-star reviews count only on that same completed session, and never the mentor's own feedback.
+      expect(prisma.db.bookingFeedback.count).toHaveBeenCalledWith({
+        where: {
+          rating: 5,
+          userId: { not: USER_ID },
+          booking: { mentorId: USER_ID, status: 'COMPLETED', isDeleted: false },
+        },
+      });
       expect(m).toEqual({
         [BadgeRequirementType.MentorCompletedSessions]: 4,
         [BadgeRequirementType.MentorUniqueMentees]: 2,
