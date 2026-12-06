@@ -27,6 +27,10 @@ export class MailService {
       host: process.env['SMTP_HOST'] ?? 'smtp.gmail.com',
       port: Number(process.env['SMTP_PORT'] ?? 587),
       secure: false,
+      localAddress: '0.0.0.0',
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 30_000,
       auth: {
         user: process.env['SMTP_USER'],
         pass: process.env['SMTP_PASS'],
