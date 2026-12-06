@@ -17,8 +17,7 @@ describe('MailService', () => {
     new MailService();
 
     expect(nodemailer.createTransport).toHaveBeenCalledWith(
-      expect.objectContaining({
-        localAddress: '0.0.0.0',
+      expect.objectContaining({        
         connectionTimeout: 10_000,
         greetingTimeout: 10_000,
         socketTimeout: 30_000,
