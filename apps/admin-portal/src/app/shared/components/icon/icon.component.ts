@@ -57,41 +57,24 @@ export type IconName =
   standalone: true,
   imports: [],
   template: `
-    @if (isAssetIcon()) {
-      <img [src]="getAssetPath()" [alt]="name()" [class]="class()" />
-    } @else {
-      <svg 
-        [class]="class()" 
-        fill="none" 
-        viewBox="0 0 24 24" 
-        stroke-width="1.5" 
-        stroke="currentColor"
-      >
-        <path 
-          stroke-linecap="round" 
-          stroke-linejoin="round" 
-          [attr.d]="getIconPath()"
-        />
-      </svg>
-    }
+    <svg
+      [class]="class()"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="1.5"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        [attr.d]="getIconPath()"
+      />
+    </svg>
   `,
 })
 export class IconComponent {
   name = input.required<IconName>();
   class = input<string>('h-6 w-6');
-
-  private assetIcons: IconName[] = [
-    'eye', 'eye-off', 'chevron-down',
-    'close', 'alert-success', 'alert-error', 'alert-warning', 'alert-info'
-  ];
-
-  isAssetIcon(): boolean {
-    return this.assetIcons.includes(this.name());
-  }
-
-  getAssetPath(): string {
-    return `assets/icons/${this.name()}.svg`;
-  }
 
   getIconPath(): string {
     const icons: Record<IconName, string> = {
@@ -127,14 +110,14 @@ export class IconComponent {
       'sort-none': 'M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9',
       'check-mark': 'M5 13l4 4L19 7',
       'check-mark-circle': 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
-      'eye': '',
-      'eye-off': '',
-      'chevron-down': '',
-      'close': '',
-      'alert-success': '',
-      'alert-error': '',
-      'alert-warning': '',
-      'alert-info': '',
+      'eye': 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+      'eye-off': 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22',
+      'chevron-down': 'M19 9l-7 7-7-7',
+      'close': 'M6 18 18 6M6 6l12 12',
+      'alert-success': 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+      'alert-error': 'M9.75 9.75l4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+      'alert-warning': 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z',
+      'alert-info': 'M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z',
       'filter': 'M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z',
       'magnifying-glass': 'm21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z',
       'star': 'M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z',

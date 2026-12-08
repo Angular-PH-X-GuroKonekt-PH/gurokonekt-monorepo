@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BADGE_DEFINITIONS } from '@gurokonekt/models/interfaces/badge/badge.model';
 
-import { badgeArtFor } from './badge-art';
+import { badgeArtFor } from '@gurokonekt/ui';
 
 describe('badge art', () => {
   it('has a colored hex and a symbol for every badge', () => {

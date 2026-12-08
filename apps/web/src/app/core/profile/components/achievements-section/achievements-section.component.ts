@@ -10,7 +10,7 @@ import {
 import { UserRole } from '@gurokonekt/models/interfaces/user/user.model';
 
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
-import { BadgeHexComponent } from '../badge-hex/badge-hex.component';
+import { BadgeHex } from '@gurokonekt/ui';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { AuthSelectors } from '../../../auth/store/auth.selectors';
 import {
@@ -24,7 +24,7 @@ import { BadgesService } from '../../badges.service';
 
 @Component({
   selector: 'app-achievements-section',
-  imports: [DatePipe, NgTemplateOutlet, IconComponent, BadgeHexComponent],
+  imports: [DatePipe, NgTemplateOutlet, IconComponent, BadgeHex],
   templateUrl: './achievements-section.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },

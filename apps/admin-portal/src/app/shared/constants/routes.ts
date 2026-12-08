@@ -8,6 +8,7 @@ export const APP_ROUTES = {
   DASHBOARD: 'dashboard',
   MENTOR_MANAGEMENT: 'mentor-management',
   MENTEE_MANAGEMENT: 'mentee-management',
+  SPECIAL_BADGES: 'special-badges',
   BOOKING_MANAGEMENT: 'booking-management',
   NOTIFICATIONS: 'notifications',
   REPORTS: 'reports',
