@@ -8,6 +8,9 @@ import { APP_ROUTES } from '../../../../shared/constants/routes';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { getCountryDisplayName } from '../../../../shared/utils/location-data.util';
 import { getLanguageLabel } from '../../../../shared/utils';
+import { BadgeCategory } from '@gurokonekt/models/interfaces/badge/badge.model';
+import { BadgeHexComponent } from '../../../../core/profile/components/badge-hex/badge-hex.component';
+import { rarityChipClass, rarityLabel } from '../../../../core/profile/achievements.helpers';
 import { MentorService } from '../../../mentor/services/mentor.service';
 import { MenteePageLoader } from '../../components/mentee-page-loader/mentee-page-loader';
 import { MentorProfileHero } from '../../components/mentor-profile-hero/mentor-profile-hero';
@@ -31,6 +34,7 @@ type ReviewStar = {
   imports: [
     CommonModule,
     IconComponent,
+    BadgeHexComponent,
     MenteePageLoader,
     MentorProfileHero,
     RouterLink,
@@ -44,6 +48,9 @@ export class MenteeMentorProfilePage {
   private readonly reviewService = inject(ReviewService);
   private readonly menteeTimezoneService = inject(UserTimezoneService);
 
+  protected readonly BadgeCategory = BadgeCategory;
+  protected readonly rarityLabel = rarityLabel;
+  protected readonly rarityChipClass = rarityChipClass;
   protected readonly bookSessionRoute = APP_ROUTES.BOOK_SESSION;
   protected readonly findMentorsRoute = APP_ROUTES.FIND_MENTORS;
   protected readonly displayTimezone = this.menteeTimezoneService.displayTimezone;
