@@ -12,6 +12,8 @@ export const API_ENDPOINTS = {
     resendConfirmation: '/auth/resend-confirmation-link',
     forgotPassword: '/auth/forgot-password',
     completePasswordReset: '/auth/complete-password-reset',
+    securitySetup: '/auth/security-setup',
+    securitySetupPassword: '/auth/security-setup/password',
   },
   signInMethods: {
     list: '/auth/sign-in-methods',
@@ -24,6 +26,10 @@ export const API_ENDPOINTS = {
     authenticationVerify: '/auth/passkeys/authentication/verify',
     list: '/auth/passkeys',
     byId: (passkeyId: string) => `/auth/passkeys/${passkeyId}`,
+  },
+  badges: {
+    me: '/badges/me',
+    featured: '/badges/me/featured',
   },
   user: {
     profile: '/user/profile',

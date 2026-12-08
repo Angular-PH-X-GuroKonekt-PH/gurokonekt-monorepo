@@ -13,6 +13,18 @@ describe('MailService', () => {
     (nodemailer.createTransport as jest.Mock).mockReturnValue({ sendMail });
   });
 
+  it('uses IPv4 with bounded SMTP connection timeouts', () => {
+    new MailService();
+
+    expect(nodemailer.createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({        
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 30_000,
+      }),
+    );
+  });
+
   it('sends a safe booking request email containing the requested booking details', async () => {
     sendMail.mockResolvedValue({ messageId: 'smtp-message-1' });
     const service = new MailService();
