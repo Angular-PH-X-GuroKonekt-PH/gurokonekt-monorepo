@@ -38,6 +38,8 @@ export enum LogsActionType {
   AccountAutoDeleted = "account_auto_deleted",
   AdminUpdateBadge = "admin_update_badge",
   AdminAwardBadge = "admin_award_badge",
+  AdminUpdateAuthSettings = "admin_update_auth_settings",
+  PasswordSet = "password_set",
 }
 
 export interface LogsInterface {
