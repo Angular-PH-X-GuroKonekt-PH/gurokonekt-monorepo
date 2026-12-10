@@ -9,7 +9,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 import { getCountryDisplayName } from '../../../../shared/utils/location-data.util';
 import { getLanguageLabel } from '../../../../shared/utils';
 import { BadgeCategory } from '@gurokonekt/models/interfaces/badge/badge.model';
-import { BadgeHexComponent } from '../../../../core/profile/components/badge-hex/badge-hex.component';
+import { BadgeHex } from '@gurokonekt/ui';
 import { rarityChipClass, rarityLabel } from '../../../../core/profile/achievements.helpers';
 import { MentorService } from '../../../mentor/services/mentor.service';
 import { MenteePageLoader } from '../../components/mentee-page-loader/mentee-page-loader';
@@ -34,7 +34,7 @@ type ReviewStar = {
   imports: [
     CommonModule,
     IconComponent,
-    BadgeHexComponent,
+    BadgeHex,
     MenteePageLoader,
     MentorProfileHero,
     RouterLink,

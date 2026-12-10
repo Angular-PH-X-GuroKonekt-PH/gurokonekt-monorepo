@@ -42,6 +42,8 @@ export const API_ENDPOINTS = {
     mentorReactivationRequests: '/admin/mentors/reactivation-requests',
     approveMentorReactivation: (id: string) => `/admin/mentors/${id}/reactivation/approve`,
     rejectMentorReactivation: (id: string) => `/admin/mentors/${id}/reactivation/reject`,
+    badges: '/admin/badges',
+    awardBadge: (badgeId: string) => `/admin/badges/${badgeId}/award`,
     bookings: '/admin/bookings',
     bookingById: (id: string) => `/admin/bookings/${id}`,
     bookingForceCancel: (id: string) => `/admin/bookings/${id}/force-cancel`,

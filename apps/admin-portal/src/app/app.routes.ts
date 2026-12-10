@@ -68,6 +68,14 @@ export const appRoutes: Route[] = [
         title: 'Mentee Management',
       },
       {
+        path: APP_ROUTES.SPECIAL_BADGES,
+        loadComponent: () =>
+          import('./features/special-badges/pages/special-badges-page/special-badges.page').then(
+            (m) => m.SpecialBadgesPage
+          ),
+        title: 'Special Badges',
+      },
+      {
         path: APP_ROUTES.MENTOR_MANAGEMENT,
         loadComponent: () =>
           import('./features/mentor-management/pages/mentor-management-page/mentor-management.page').then(
