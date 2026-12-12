@@ -8,12 +8,10 @@
         listId="learning-goal"
         label="Learning Goals"
         description="What do you want to achieve? (Add at least 1, max 5)"
-        addButtonLabel="Add Goal"
         itemSingularLabel="goal"
         [maxItems]="maxLearningGoals()"
         [required]="true"
         placeholder="e.g., Master TypeScript and Angular"
-        helperText="Type a goal and press Enter or click + to add another."
       />
     </div>
 
@@ -23,13 +21,11 @@
         listId="area-of-interest"
         label="Areas of Interest"
         description="What topics are you interested in? (Add at least 1, max {{ maxAreasOfInterest() }})"
-        addButtonLabel="Add Interest"
         itemSingularLabel="interest"
         [maxItems]="maxAreasOfInterest()"
         [required]="true"
         [suggestions]="interestSuggestions"
         placeholder="e.g., Machine Learning, Career Development"
-        helperText="Type an interest and press Enter or click + to add another."
       />
     </div>
   </div>

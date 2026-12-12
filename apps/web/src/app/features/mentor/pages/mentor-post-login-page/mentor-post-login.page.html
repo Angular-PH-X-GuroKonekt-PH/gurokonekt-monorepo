@@ -56,12 +56,10 @@
             listId="area-of-expertise"
             label="Areas of Expertise"
             description="What can you mentor others in? (Add at least 1, max {{ maxAreasOfExpertise }})"
-            addButtonLabel="Add Expertise"
             itemSingularLabel="area"
             [maxItems]="maxAreasOfExpertise"
             [required]="true"
             placeholder="e.g., Web Development, Cloud Architecture"
-            helperText="Type an area and press Enter or click + to add another."
             [suggestions]="expertiseSuggestions"
           />
 
@@ -70,12 +68,10 @@
             listId="additional-skill"
             label="Additional Skills"
             description="Add specific skills you can mentor (max 8)"
-            addButtonLabel="Add Skill"
             itemSingularLabel="skill"
             [maxItems]="maxSkills"
             [required]="false"
             placeholder="E.g., CV review, React architecture, interview coaching"
-            helperText="Type a skill and press Enter or click + to add another. Each skill needs at least 2 characters."
           />
 
           <app-profile-setup-step-nav
