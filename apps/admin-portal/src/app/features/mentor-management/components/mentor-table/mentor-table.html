@@ -45,6 +45,7 @@
       </svg>
       <input
         type="text"
+        [value]="search()"
         (input)="onSearchInput($any($event.target).value)"
         placeholder="Search by name or email..."
         class="text-sm border border-gray-200 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white w-56"

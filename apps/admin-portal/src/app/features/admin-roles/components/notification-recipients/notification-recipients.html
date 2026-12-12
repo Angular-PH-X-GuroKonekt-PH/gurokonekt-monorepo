@@ -1,7 +1,7 @@
 <div class="bg-white rounded-xl border border-gray-200 p-5">
   <h2 class="text-lg font-semibold text-gray-900 mb-1">New mentor email alerts</h2>
   <p class="text-sm text-gray-500 mb-4">
-    These emails are notified when a new mentor registers and is waiting for approval.
+    These addresses are notified when a new mentor registers, in addition to every active admin account.
   </p>
 
   @if (loading()) {
@@ -39,7 +39,7 @@
 
     @if (recipients().length === 0) {
       <p class="rounded-lg bg-yellow-50 border border-yellow-200 px-4 py-3 text-sm text-yellow-800">
-        No emails added yet. Admins won't be notified about new mentor registrations.
+        No emails added yet. Active admin accounts are still notified about new mentor registrations.
       </p>
     } @else {
       <ul class="divide-y divide-gray-100 rounded-lg border border-gray-200">

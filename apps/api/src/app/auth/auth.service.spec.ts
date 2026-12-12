@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { API_RESPONSE, LogsActionType, ResponseStatus } from '@gurokonekt/models';
+import { API_RESPONSE, LogsActionType, ResponseStatus, UserRole, UserStatus } from '@gurokonekt/models';
 
 import { AuthService, findNewGoogleLink } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -578,7 +578,7 @@ describe('AuthService registration with Google', () => {
   };
   const prisma = {
     db: {
-      user: { findFirst: jest.fn(), create: jest.fn() },
+      user: { findFirst: jest.fn(), create: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn((run: (client: typeof tx) => unknown) => run(tx)),
       adminNotificationRecipient: { findMany: jest.fn().mockResolvedValue([{ email: 'admin@example.com' }]) },
     },
@@ -844,6 +844,7 @@ describe('AuthService.registerMentor admin notification', () => {
     db: {
       $transaction: jest.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
       adminNotificationRecipient: { findMany: jest.fn() },
+      user: { findMany: jest.fn() },
     },
   };
   const supabase = {
@@ -884,6 +885,7 @@ describe('AuthService.registerMentor admin notification', () => {
       { email: 'admin1@example.com' },
       { email: 'admin2@example.com' },
     ]);
+    prisma.db.user.findMany.mockResolvedValue([]);
     mailService.sendNewMentorRegistrationEmail.mockResolvedValue(undefined);
   });
 
@@ -900,7 +902,7 @@ describe('AuthService.registerMentor admin notification', () => {
     expect(mailService.sendNewMentorRegistrationEmail).toHaveBeenCalledWith(
       ['admin1@example.com', 'admin2@example.com'],
       { fullName: 'Juan Dela Cruz', email: 'juan@example.com', registeredAt: createdAt },
-      'https://admin.example.com/mentor-management',
+      'https://admin.example.com/mentor-management?mentorId=mentor-1',
     );
   });
 
@@ -914,8 +916,30 @@ describe('AuthService.registerMentor admin notification', () => {
     expect(mailService.sendNewMentorRegistrationEmail).toHaveBeenCalledTimes(1);
   });
 
-  it('skips the email when no admin recipients are configured', async () => {
+  it('also emails active admin accounts without duplicating an address already on the list', async () => {
+    prisma.db.adminNotificationRecipient.findMany.mockResolvedValue([{ email: 'admin1@example.com' }]);
+    prisma.db.user.findMany.mockResolvedValue([
+      { email: 'Admin1@example.com' },
+      { email: 'owner@example.com' },
+    ]);
+
+    await register();
+    await flush();
+
+    expect(prisma.db.user.findMany).toHaveBeenCalledWith({
+      where: { role: UserRole.Admin, status: UserStatus.Active },
+      select: { email: true },
+    });
+    expect(mailService.sendNewMentorRegistrationEmail).toHaveBeenCalledWith(
+      ['admin1@example.com', 'owner@example.com'],
+      { fullName: 'Juan Dela Cruz', email: 'juan@example.com', registeredAt: createdAt },
+      'https://admin.example.com/mentor-management?mentorId=mentor-1',
+    );
+  });
+
+  it('skips the email when no admin recipients are configured and there are no active admins', async () => {
     prisma.db.adminNotificationRecipient.findMany.mockResolvedValue([]);
+    prisma.db.user.findMany.mockResolvedValue([]);
 
     const response = await register();
     await flush();

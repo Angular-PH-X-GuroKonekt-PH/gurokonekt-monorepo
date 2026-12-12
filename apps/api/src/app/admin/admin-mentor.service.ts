@@ -331,7 +331,8 @@ export class AdminMentorService {
         },
       });
 
-      this.mailService.sendMentorApprovalEmail(mentor.email, mentor.firstName);
+      const webAppUrl = (process.env['WEB_APP_URL'] ?? 'http://localhost:4200').trim().replace(/\/+$/, '');
+      this.mailService.sendMentorApprovalEmail(mentor.email, mentor.firstName, `${webAppUrl}/login`);
 
       return {
         status: ResponseStatus.Success,
