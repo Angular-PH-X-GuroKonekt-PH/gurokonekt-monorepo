@@ -1,8 +1,8 @@
-<section class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-  <header class="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+<section [class]="shellClass()">
+  <header [class]="headerClass()">
     <div class="min-w-0">
       <div class="flex items-center gap-2">
-        <h2 class="text-lg font-bold text-blue-950">Achievements</h2>
+        <h2 [class]="titleClass()">Achievements</h2>
         @if (achievements(); as current) {
           <span class="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700">
             {{ current.unlockedCount }}/{{ current.totalCount }}
@@ -32,7 +32,7 @@
     }
   </header>
 
-  <div class="space-y-8 px-5 py-5 sm:px-6">
+  <div [class]="bodyClass()">
     @if (isLoading()) {
       <div class="grid gap-4 sm:grid-cols-2">
         @for (item of placeholders; track item) {

@@ -1,5 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { Store } from '@ngxs/store';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -36,6 +36,9 @@ export class AchievementsSectionComponent implements OnInit {
 
   private readonly user = this.store.selectSignal(AuthSelectors.user);
 
+  /** Settings already provides the panel, so the section drops its own card. */
+  readonly embedded = input(false);
+
   protected readonly BadgeCategory = BadgeCategory;
   protected readonly maxFeatured = MAX_FEATURED_BADGES;
   protected readonly achievements = signal<UserAchievementsInterface | null>(null);
@@ -59,6 +62,24 @@ export class AchievementsSectionComponent implements OnInit {
     return progressPercentOf(current.unlockedCount, current.totalCount);
   });
   protected readonly placeholders = [1, 2, 3, 4];
+  protected readonly shellClass = computed(() =>
+    this.embedded()
+      ? 'block'
+      : 'overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.06)]',
+  );
+  protected readonly headerClass = computed(() =>
+    this.embedded()
+      ? 'flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between'
+      : 'flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6',
+  );
+  protected readonly bodyClass = computed(() =>
+    this.embedded() ? 'space-y-8 pt-5' : 'space-y-8 px-5 py-5 sm:px-6',
+  );
+  protected readonly titleClass = computed(() =>
+    this.embedded()
+      ? 'text-2xl font-bold tracking-tight text-slate-900'
+      : 'text-lg font-bold text-blue-950',
+  );
 
   protected readonly intro = computed(() => {
     if (this.user()?.role === UserRole.Mentor) {

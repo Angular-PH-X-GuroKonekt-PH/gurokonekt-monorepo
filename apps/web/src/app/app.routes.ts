@@ -260,6 +260,14 @@ export const appRoutes: Route[] = [
         title: 'Edit Profile',
       },
       {
+        path: 'achievements',
+        loadComponent: () =>
+          import('./core/profile/pages/achievements-section-page/achievements-section.page').then(
+            (m) => m.AchievementsSectionPage
+          ),
+        title: 'Achievements',
+      },
+      {
         path: 'passkeys',
         loadComponent: () =>
           import('./core/profile/pages/passkeys-section-page/passkeys-section.page').then(
