@@ -1812,10 +1812,11 @@ export class AuthService {
   }
 
   /**
-   * Emails everyone on the admin notification list (managed in the Admin
-   * Portal) that a new mentor is waiting for approval. Never throws.
+   * Emails active admin accounts and the extra addresses on the Admin Portal
+   * notification list. The same address is only included once. Never throws.
    */
   private async notifyAdminsOfNewMentor(mentor: {
+    id: string;
     firstName: string;
     middleName?: string | null;
     lastName: string;
@@ -1823,10 +1824,22 @@ export class AuthService {
     createdAt: Date;
   }): Promise<void> {
     try {
-      const recipients = await this.prisma.db.adminNotificationRecipient.findMany({
-        select: { email: true },
-      });
-      if (!recipients.length) {
+      const [recipients, admins] = await Promise.all([
+        this.prisma.db.adminNotificationRecipient.findMany({ select: { email: true } }),
+        this.prisma.db.user.findMany({
+          where: { role: UserRole.Admin, status: UserStatus.Active },
+          select: { email: true },
+        }),
+      ]);
+      const seen = new Set<string>();
+      const emails: string[] = [];
+      for (const email of [...recipients, ...admins].map((person) => person.email.trim()).filter(Boolean)) {
+        const key = email.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        emails.push(email);
+      }
+      if (!emails.length) {
         this.logger.warn(`No admin notification recipients configured — skipped new mentor email for ${mentor.email}`);
         return;
       }
@@ -1837,13 +1850,15 @@ export class AuthService {
       }
 
       await this.mailService.sendNewMentorRegistrationEmail(
-        recipients.map((r) => r.email),
+        emails,
         {
           fullName: [mentor.firstName, mentor.middleName, mentor.lastName].filter(Boolean).join(' '),
           email: mentor.email,
           registeredAt: mentor.createdAt,
         },
-        adminPortalUrl ? `${adminPortalUrl}/mentor-management` : null,
+        adminPortalUrl
+          ? `${adminPortalUrl}/mentor-management?mentorId=${encodeURIComponent(mentor.id)}`
+          : null,
       );
     } catch (error: any) {
       this.logger.error(`Failed to send new mentor email for ${mentor.email}: ${error?.message}`, error?.stack);

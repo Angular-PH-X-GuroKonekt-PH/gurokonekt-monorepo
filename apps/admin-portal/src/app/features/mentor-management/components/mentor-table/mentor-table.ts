@@ -1,9 +1,11 @@
 import { Component, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import {
   MentorManagementService,
   MentorListItem,
+  MentorDetail,
   MentorsQueryParams,
 } from '../../services/mentor-management.service';
 import { ToastService } from '../../../../shared/services/toast.service';
@@ -17,6 +19,7 @@ type SortField = NonNullable<MentorsQueryParams['sortBy']>;
 
 const DEFAULT_SORT_FIELD: SortField = 'createdAt';
 const DEFAULT_SORT_ORDER = 'desc' as const;
+const MENTOR_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Component({
   selector: 'app-mentor-table',
@@ -31,6 +34,7 @@ const DEFAULT_SORT_ORDER = 'desc' as const;
 export class MentorTableComponent implements OnInit, OnDestroy {
   private readonly mentorService = inject(MentorManagementService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
   private readonly searchSubject = new Subject<string>();
   private readonly destroy$ = new Subject<void>();
 
@@ -93,6 +97,7 @@ export class MentorTableComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadMentors();
+    this.openLinkedMentor();
   }
 
   ngOnDestroy(): void {
@@ -293,6 +298,48 @@ export class MentorTableComponent implements OnInit, OnDestroy {
     this.selectedMentor.set(mentor);
     this.showViewModal.set(true);
     this.closeDropdown();
+  }
+
+  /**
+   * Email links land on /mentor-management?mentorId=... Open that profile and
+   * narrow the table to their email so Approve and Reject are on the same page.
+   */
+  protected openLinkedMentor(): void {
+    const mentorId = this.route.snapshot.queryParamMap.get('mentorId')?.trim() ?? '';
+    if (!MENTOR_ID_PATTERN.test(mentorId)) return;
+
+    this.mentorService.getMentor(mentorId).subscribe({
+      next: (res) => {
+        const detail = res.status === 'success' ? res.data : null;
+        if (!detail) {
+          this.toast.error('That mentor could not be found.');
+          return;
+        }
+        this.search.set(detail.email);
+        this.page.set(1);
+        this.loadMentors();
+        this.openViewProfile(this.toListItem(detail));
+      },
+      error: () => this.toast.error('That mentor could not be found.'),
+    });
+  }
+
+  protected toListItem(detail: MentorDetail): MentorListItem {
+    return {
+      id: detail.id,
+      firstName: detail.firstName,
+      middleName: detail.middleName,
+      lastName: detail.lastName,
+      email: detail.email,
+      status: detail.status,
+      isMentorApproved: detail.isMentorApproved,
+      isMentorProfileComplete: detail.isMentorProfileComplete,
+      isProfileComplete: detail.isProfileComplete,
+      createdAt: detail.createdAt,
+      avatarUrl: detail.avatarUrl,
+      isFeatured: detail.mentorProfile?.isFeatured ?? false,
+      featuredAt: detail.mentorProfile?.featuredAt ?? null,
+    };
   }
 
   protected openReject(mentor: MentorListItem): void {

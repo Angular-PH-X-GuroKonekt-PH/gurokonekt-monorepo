@@ -159,4 +159,58 @@ describe('MailService', () => {
     expect(message.html).toContain('https://app.example.com/booking-overview');
     expect(message.html).not.toContain('<script>');
   });
+
+  it('sends a review button and mentor details for a new registration', async () => {
+    sendMail.mockResolvedValue({ messageId: 'mentor-message-1' });
+    const service = new MailService();
+    const reviewUrl = 'http://localhost:4201/mentor-management?mentorId=mentor-1';
+
+    await service.sendNewMentorRegistrationEmail(
+      ['admin@example.com'],
+      {
+        fullName: 'Angelo <script> Co',
+        email: 'angelo&mentor@example.com',
+        registeredAt: new Date('2026-12-12T09:25:00.000Z'),
+      },
+      reviewUrl,
+    );
+
+    const message = sendMail.mock.calls[0][0];
+    expect(message.subject).toBe('New Mentor Waiting for Approval');
+    expect(message.html).toContain('Angelo &lt;script&gt; Co');
+    expect(message.html).toContain('angelo&amp;mentor@example.com');
+    expect(message.html).toContain('Pending Approval');
+    expect(message.html).toContain('Review in Admin Portal');
+    expect(message.html).toContain(`href="${reviewUrl}"`);
+    expect(message.html).toContain('#1800ad');
+    expect(message.html).toContain('cid:gurokonekt-logo');
+    expect(message.attachments).toEqual([
+      expect.objectContaining({ cid: 'gurokonekt-logo', filename: 'gurokonekt-logo.png' }),
+    ]);
+    expect(message.html).toContain('<wbr>');
+    expect(message.html).not.toContain('#f97316');
+    expect(message.html).not.toContain('<script>');
+  });
+
+  it('sends the mentor approval email in the same card layout', async () => {
+    sendMail.mockResolvedValue({ messageId: 'approved-message-1' });
+    const service = new MailService();
+    const loginUrl = 'http://localhost:4200/login';
+
+    await service.sendMentorApprovalEmail('mentor@example.com', 'Angelo <b>', loginUrl);
+
+    const message = sendMail.mock.calls[0][0];
+    expect(message.to).toBe('mentor@example.com');
+    expect(message.subject).toBe('Your Mentor Application Has Been Approved');
+    expect(message.html).toContain('Welcome to the team');
+    expect(message.html).toContain('Hi Angelo &lt;b&gt;,');
+    expect(message.html).toContain('Your mentor application is approved');
+    expect(message.html).toContain('cid:gurokonekt-logo');
+    expect(message.html).toContain('Approved');
+    expect(message.html).toContain('Log in');
+    expect(message.html).toContain(`href="${loginUrl}"`);
+    expect(message.html).toContain('#1800ad');
+    expect(message.html).toContain('The Gurokonekt Team');
+    expect(message.html).not.toContain('<b>');
+  });
 });
