@@ -8,13 +8,11 @@
         listId="area-of-expertise"
         label="Areas of Expertise"
         description="What can you mentor others in? (Add at least 1, max {{ maxAreasOfExpertise() }})"
-        addButtonLabel="Add Expertise"
         itemSingularLabel="area"
         [maxItems]="maxAreasOfExpertise()"
         [required]="true"
         [suggestions]="expertiseSuggestions"
         placeholder="e.g., Web Development, Cloud Architecture"
-        helperText="Type an area and press Enter or click + to add another."
       />
     </div>
 
@@ -23,12 +21,10 @@
       listId="additional-skill"
       label="Additional Skills"
       description="Add specific skills you can mentor (Max 8)"
-      addButtonLabel="Add Skill"
       itemSingularLabel="skill"
       [maxItems]="maxSkills()"
       [required]="false"
       placeholder="E.g., CV review, React architecture, interview coaching"
-      helperText="Type a skill and press Enter or click + to add another."
     />
   </div>
 
