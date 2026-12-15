@@ -12,6 +12,7 @@ platforms/
 !tailwind.config.js
 !jest.config.js
 *.css
+!src/app.css
 
 # Logs
 logs

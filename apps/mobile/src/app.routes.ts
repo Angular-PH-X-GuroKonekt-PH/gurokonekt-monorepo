@@ -1,9 +1,14 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './features/home/home.component';
-import { DetailComponent } from './features/detail/detail.component';
+import { RoleSelectionComponent } from './features/auth/register/role-selection/role-selection.component';
+import { RegistrationFormComponent } from './features/auth/register/registration-form/registration-form.component';
+import { RegistrationConfirmationComponent } from './features/auth/register/confirmation/registration-confirmation.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: 'home', component: HomeComponent },
-  { path: 'item/:id', component: DetailComponent },
+  // Registration is the first flow on mobile; redirect to login once it exists.
+  { path: '', redirectTo: '/register', pathMatch: 'full' },
+  { path: 'register', component: RoleSelectionComponent },
+  { path: 'register/mentee', component: RegistrationFormComponent, data: { role: 'mentee' } },
+  { path: 'register/mentor', component: RegistrationFormComponent, data: { role: 'mentor' } },
+  { path: 'register/:role/confirmation', component: RegistrationConfirmationComponent },
+  { path: '**', redirectTo: '/register' },
 ];

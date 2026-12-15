@@ -76,7 +76,7 @@
       "options": {}
     },
     "lint": {
-      "command": "eslint apps/mobile/**/*.{ts,spec.ts}"
+      "command": "eslint apps/mobile/src"
     }
   }
 }

@@ -1,11 +1,12 @@
 import {
+  ModalDialogService,
   bootstrapApplication,
   provideNativeScriptHttpClient,
   provideNativeScriptNgZone,
   provideNativeScriptRouter,
   runNativeScriptAngularApp,
 } from '@nativescript/angular';
-import { provideExperimentalZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { withInterceptorsFromDi } from '@angular/common/http';
 import { routes } from './app.routes';
 import { AppComponent } from './app.component';
@@ -22,8 +23,10 @@ runNativeScriptAngularApp({
       providers: [
         provideNativeScriptHttpClient(withInterceptorsFromDi()),
         provideNativeScriptRouter(routes),
+        // Used by the searchable select fields (country, timezone, language).
+        ModalDialogService,
         EXPERIMENTAL_ZONELESS
-          ? provideExperimentalZonelessChangeDetection()
+          ? provideZonelessChangeDetection()
           : provideNativeScriptNgZone(),
       ],
     });

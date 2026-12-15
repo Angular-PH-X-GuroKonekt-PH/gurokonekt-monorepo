@@ -1,0 +1,451 @@
+<GridLayout rows="*, auto" class="page-gradient" (layoutChanged)="onLayout($event)">
+  <ScrollView row="0" #scroll>
+    <StackLayout
+      [width]="screen.contentWidth()"
+      horizontalAlignment="center"
+      class="pt-6 pb-8"
+      [class.px-4]="!screen.isTablet()"
+    >
+      <gk-registration-header [title]="config.title" [subtitle]="config.subtitle" [tablet]="screen.isTablet()"></gk-registration-header>
+
+      <gk-stepper
+        [titles]="config.stepTitles"
+        [descriptions]="stepDescriptions()"
+        [current]="currentStep()"
+        [tablet]="screen.isTablet()"
+        (stepSelected)="goToStep($event)"
+      ></gk-stepper>
+
+      <!-- Form card (web: rounded-2xl p-5 → sm:rounded-3xl sm:p-10) -->
+      <StackLayout class="form-card bg-white border-2 border-gray-100" [class.form-card-tablet]="screen.isTablet()">
+
+        <!-- Step 1: Personal information -->
+        @if (currentStep() === 1) {
+          <ng-container *ngTemplateOutlet="stepHeading; context: {
+            title: 'Personal Information',
+            subtitle: isMentor ? 'Let\'s start with your basic details and contact information' : 'Tell us about yourself'
+          }"></ng-container>
+
+          <!-- Name fields: one column on phones, two on tablets -->
+          <FlexboxLayout flexDirection="row" flexWrap="wrap" justifyContent="space-between">
+            <gk-text-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.firstName"
+              fieldName="firstName"
+              label="First Name"
+              placeholder="Enter your first name"
+              [required]="true"
+              autocapitalization="words"
+            ></gk-text-field>
+            <gk-text-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.middleName"
+              fieldName="middleName"
+              label="Middle Name/Initial"
+              placeholder="Enter your middle name or initial"
+              autocapitalization="words"
+            ></gk-text-field>
+            <gk-text-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.lastName"
+              fieldName="lastName"
+              label="Last Name"
+              placeholder="Enter your last name"
+              [required]="true"
+              autocapitalization="words"
+            ></gk-text-field>
+            <gk-text-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.suffix"
+              fieldName="suffix"
+              label="Suffix"
+              placeholder="e.g., Jr., Sr., III"
+              autocapitalization="words"
+            ></gk-text-field>
+          </FlexboxLayout>
+
+          <gk-text-field
+            [control]="controls.email"
+            fieldName="email"
+            label="Email Address"
+            placeholder="your.email@example.com"
+            [required]="true"
+            keyboardType="email"
+            autocapitalization="none"
+            [hint]="googleRegistration() ? 'Locked to your Google account' : ''"
+          ></gk-text-field>
+
+          <gk-phone-field [control]="controls.phoneNumber"></gk-phone-field>
+        }
+
+        <!-- Step 2: Account security -->
+        @if (currentStep() === 2) {
+          @if (googleRegistration(); as google) {
+            <ng-container *ngTemplateOutlet="stepHeading; context: { title: 'Account Security', subtitle: 'Your account is secured with Google' }"></ng-container>
+            <StackLayout class="rounded-2xl border-2 border-blue-100 bg-blue-50 p-6">
+              <Label text="You'll sign in with your Google account" class="text-base text-gray-700 text-center" textWrap="true"></Label>
+              <Label [text]="google.prefill.email" class="text-base font-semibold text-gray-900 text-center mt-1" textWrap="true"></Label>
+              <Label
+                text="No password needed. If you ever want one, use &quot;Forgot password?&quot; on the login page."
+                class="text-sm text-gray-600 text-center mt-4"
+                textWrap="true"
+              ></Label>
+            </StackLayout>
+          } @else {
+            <ng-container *ngTemplateOutlet="stepHeading; context: {
+              title: 'Account Security',
+              subtitle: isMentor ? 'Create a strong password to secure your account' : 'Create a secure password for your account'
+            }"></ng-container>
+            <gk-text-field
+              [control]="controls.password"
+              fieldName="password"
+              label="Password"
+              placeholder="••••••••"
+              [required]="true"
+              [secure]="true"
+              autocapitalization="none"
+              hint="Min 8 characters with uppercase, number & special character"
+            ></gk-text-field>
+            <gk-text-field
+              [control]="controls.confirmPassword"
+              fieldName="confirmPassword"
+              label="Confirm Password"
+              placeholder="••••••••"
+              [required]="true"
+              [secure]="true"
+              autocapitalization="none"
+              returnKeyType="done"
+              [externalError]="passwordMismatchError()"
+            ></gk-text-field>
+          }
+        }
+
+        <!-- Step 3: Location & preferences -->
+        @if (currentStep() === 3) {
+          <ng-container *ngTemplateOutlet="stepHeading; context: { title: 'Location & Preferences', subtitle: 'Help us personalize your experience' }"></ng-container>
+          <FlexboxLayout flexDirection="row" flexWrap="wrap" justifyContent="space-between">
+            <gk-select-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.country"
+              fieldName="country"
+              label="Country"
+              placeholder="Select your country"
+              [options]="countryOptions"
+              [required]="true"
+              [hint]="config.countryHint"
+            ></gk-select-field>
+            <gk-select-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.timezone"
+              fieldName="timezone"
+              label="Timezone"
+              placeholder="Select your timezone"
+              [options]="timezoneOptions"
+              [required]="true"
+              hint="We use your device timezone by default. You can choose a different timezone."
+            ></gk-select-field>
+          </FlexboxLayout>
+          <gk-select-field
+            [control]="controls.language"
+            fieldName="language"
+            label="Preferred Language"
+            [options]="languageOptions"
+          ></gk-select-field>
+        }
+
+        <!-- Step 4 (mentor): Professional details -->
+        @if (isMentor && currentStep() === 4) {
+          <ng-container *ngTemplateOutlet="stepHeading; context: { title: 'Professional Details', subtitle: 'Share your expertise and experience' }"></ng-container>
+
+          <!-- Areas of expertise -->
+          <StackLayout class="mb-5">
+            <Label class="text-sm font-semibold text-gray-700">
+              <FormattedString>
+                <Span text="Areas of Expertise"></Span>
+                <Span text=" *" color="#F97316"></Span>
+              </FormattedString>
+            </Label>
+            <Label
+              [text]="'What can you mentor others in? (Add at least 1, max ' + maxAreasOfExpertise + ')'"
+              class="text-xs text-gray-600 mt-1 mb-2"
+              textWrap="true"
+            ></Label>
+
+            @if (expertise().length) {
+              <FlexboxLayout flexWrap="wrap" class="mb-2">
+                @for (area of expertise(); track area) {
+                  <StackLayout orientation="horizontal" class="chip chip-selected mr-2 mb-2" (tap)="removeExpertise(area)" [accessibilityLabel]="'Remove ' + area">
+                    <Label [text]="area" class="text-sm font-medium text-orange-700"></Label>
+                    <Label text="  ✕" class="text-sm text-orange-500"></Label>
+                  </StackLayout>
+                }
+              </FlexboxLayout>
+            }
+
+            <GridLayout columns="*, auto">
+              <TextField
+                col="0"
+                class="input"
+                [class.input-error]="!!expertiseRequiredError()"
+                [formControl]="expertiseDraft"
+                hint="e.g., Web Development, Cloud Architecture"
+                autocapitalizationType="words"
+                returnKeyType="done"
+                [isEnabled]="expertise().length < maxAreasOfExpertise"
+                (returnPress)="addExpertise()"
+              ></TextField>
+              <Button
+                col="1"
+                text="+ Add"
+                class="btn-add ml-2"
+                [isEnabled]="expertise().length < maxAreasOfExpertise"
+                accessibilityLabel="Add Expertise"
+                (tap)="addExpertise()"
+              ></Button>
+            </GridLayout>
+            @if (expertiseRequiredError(); as error) {
+              <Label [text]="error" class="text-sm text-red-600 mt-1" textWrap="true"></Label>
+            } @else {
+              <Label text="Type an area and press Enter or tap + to add another." class="text-xs text-gray-600 mt-1" textWrap="true"></Label>
+            }
+
+            @if (expertiseSuggestions().length && expertise().length < maxAreasOfExpertise) {
+              <Label text="Suggested for you" class="text-xs font-semibold text-gray-500 mt-4 mb-2"></Label>
+              <FlexboxLayout flexWrap="wrap">
+                @for (suggestion of expertiseSuggestions(); track suggestion) {
+                  <Label
+                    [text]="'+ ' + suggestion"
+                    class="chip text-sm font-medium text-gray-700 mr-2 mb-2"
+                    [accessibilityLabel]="'Add ' + suggestion"
+                    (tap)="addExpertise(suggestion)"
+                  ></Label>
+                }
+              </FlexboxLayout>
+            }
+          </StackLayout>
+
+          <FlexboxLayout flexDirection="row" flexWrap="wrap" justifyContent="space-between">
+            <gk-text-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.yearsOfExperience"
+              fieldName="yearsOfExperience"
+              label="Years of Experience"
+              placeholder="e.g., 5"
+              [required]="true"
+              keyboardType="integer"
+              [maxLength]="2"
+            ></gk-text-field>
+            <gk-text-field
+              [width]="screen.isTablet() ? '48%' : '100%'"
+              [control]="controls.linkedInUrl"
+              fieldName="linkedInUrl"
+              label="LinkedIn Profile URL"
+              placeholder="https://www.linkedin.com/in/your-profile"
+              keyboardType="url"
+              autocapitalization="none"
+            ></gk-text-field>
+          </FlexboxLayout>
+
+          <!-- Verification document -->
+          <StackLayout class="mb-2">
+            <Label class="text-sm font-medium text-gray-700 mb-2">
+              <FormattedString>
+                <Span text="Upload Verification Document"></Span>
+                <Span text=" *" color="#F97316"></Span>
+              </FormattedString>
+            </Label>
+            <StackLayout
+              class="dropzone bg-gray-50"
+              [class.dropzone-error]="documentTouched() && !document()"
+              accessibilityRole="button"
+              accessibilityLabel="Upload verification document"
+              (tap)="chooseDocument()"
+            >
+              <Label text="⇪" class="text-4xl text-gray-400 text-center"></Label>
+              <Label text="Tap the button below to upload" class="text-sm text-gray-600 text-center mt-2"></Label>
+              <Label class="text-xs text-gray-500 text-center mt-1 mb-4">
+                <FormattedString>
+                  <Span text="Max. File Size: "></Span>
+                  <Span text="10MB" class="font-semibold"></Span>
+                </FormattedString>
+              </Label>
+              <Button text="Browse file" class="btn-browse" horizontalAlignment="center" (tap)="chooseDocument()"></Button>
+            </StackLayout>
+            <Label
+              text="Upload a document to verify your expertise (PDF, PNG, or JPEG, max 10MB)"
+              class="text-xs text-gray-600 mt-2"
+              textWrap="true"
+            ></Label>
+
+            @if (documentError(); as error) {
+              <Label [text]="'⚠  ' + error" class="alert-error text-sm mt-3" textWrap="true"></Label>
+            }
+
+            @if (document(); as doc) {
+              <GridLayout columns="auto, *, auto" class="file-row mt-3">
+                <Label col="0" text="✓" class="text-base font-bold text-green-600 mr-2" verticalAlignment="center"></Label>
+                <StackLayout col="1" verticalAlignment="center">
+                  <Label [text]="doc.name" class="text-sm font-medium text-gray-700" textWrap="false"></Label>
+                  <Label [text]="'(' + formatFileSize(doc.size) + ')'" class="text-xs text-green-600"></Label>
+                </StackLayout>
+                <Label col="2" text="✕" class="text-lg text-red-500 pl-3" verticalAlignment="center" accessibilityLabel="Remove file" (tap)="clearDocument()"></Label>
+              </GridLayout>
+            }
+          </StackLayout>
+        }
+
+        <!-- Last step: review & confirm -->
+        @if (currentStep() === totalSteps) {
+          @if (isMentor) {
+            <ng-container *ngTemplateOutlet="stepHeading; context: { title: 'Review Your Information', subtitle: 'Please review your details before submitting' }"></ng-container>
+
+            <StackLayout class="summary-card mb-4">
+              <Label text="Personal Information" class="text-lg font-semibold text-gray-900 mb-4"></Label>
+              <FlexboxLayout flexDirection="row" flexWrap="wrap" justifyContent="space-between">
+                <ng-container *ngTemplateOutlet="summaryItem; context: { label: 'Full Name', value: fullName() }"></ng-container>
+                <ng-container *ngTemplateOutlet="summaryItem; context: { label: 'Email Address', value: form.getRawValue().email }"></ng-container>
+                <ng-container *ngTemplateOutlet="summaryItem; context: { label: 'Phone Number', value: controls.phoneNumber.value }"></ng-container>
+              </FlexboxLayout>
+            </StackLayout>
+
+            <StackLayout class="summary-card mb-4">
+              <Label text="Location & Preferences" class="text-lg font-semibold text-gray-900 mb-4"></Label>
+              <FlexboxLayout flexDirection="row" flexWrap="wrap" justifyContent="space-between">
+                <ng-container *ngTemplateOutlet="summaryItem; context: { label: 'Country', value: countryLabel() }"></ng-container>
+                <ng-container *ngTemplateOutlet="summaryItem; context: { label: 'Timezone', value: controls.timezone.value }"></ng-container>
+                <ng-container *ngTemplateOutlet="summaryItem; context: { label: 'Preferred Language', value: languageLabel() }"></ng-container>
+              </FlexboxLayout>
+            </StackLayout>
+
+            <StackLayout class="summary-card mb-4">
+              <Label text="Professional Details" class="text-lg font-semibold text-gray-900 mb-4"></Label>
+              <Label text="Areas of Expertise" class="text-xs text-gray-500 mb-2"></Label>
+              <FlexboxLayout flexWrap="wrap" class="mb-3">
+                @for (area of expertise(); track area) {
+                  <Label [text]="area" class="tag text-xs font-medium mr-2 mb-2"></Label>
+                }
+              </FlexboxLayout>
+              <FlexboxLayout flexDirection="row" flexWrap="wrap" justifyContent="space-between">
+                <ng-container *ngTemplateOutlet="summaryItem; context: { label: 'Years of Experience', value: controls.yearsOfExperience.value + ' years' }"></ng-container>
+                @if (controls.linkedInUrl.value) {
+                  <StackLayout [width]="screen.isTablet() ? '48%' : '100%'" class="mb-4">
+                    <Label text="LinkedIn Profile" class="text-xs text-gray-500 mb-1"></Label>
+                    <Label text="View Profile" class="text-sm font-medium text-orange-600 underline" (tap)="openLinkedIn()"></Label>
+                  </StackLayout>
+                }
+              </FlexboxLayout>
+              @if (document(); as doc) {
+                <Label text="Verification Document" class="text-xs text-gray-500 mb-1"></Label>
+                <Label class="text-sm text-gray-700" textWrap="true">
+                  <FormattedString>
+                    <Span text="✓  " color="#16A34A"></Span>
+                    <Span [text]="doc.name" class="font-medium"></Span>
+                    <Span [text]="'  (' + formatFileSize(doc.size) + ')'" color="#6B7280"></Span>
+                  </FormattedString>
+                </Label>
+              }
+            </StackLayout>
+          } @else {
+            <ng-container *ngTemplateOutlet="stepHeading; context: { title: 'Almost Done!', subtitle: 'Review your information and accept our terms' }"></ng-container>
+
+            <StackLayout class="summary-card mb-4">
+              <Label text="Account Summary" class="text-lg font-semibold text-gray-900 mb-4"></Label>
+              <ng-container *ngTemplateOutlet="summaryRow; context: { label: 'Name:', value: fullName() }"></ng-container>
+              <ng-container *ngTemplateOutlet="summaryRow; context: { label: 'Email:', value: form.getRawValue().email }"></ng-container>
+              <ng-container *ngTemplateOutlet="summaryRow; context: { label: 'Phone:', value: controls.phoneNumber.value }"></ng-container>
+              <ng-container *ngTemplateOutlet="summaryRow; context: { label: 'Country:', value: countryLabel() }"></ng-container>
+              <ng-container *ngTemplateOutlet="summaryRow; context: { label: 'Timezone:', value: controls.timezone.value }"></ng-container>
+              <ng-container *ngTemplateOutlet="summaryRow; context: { label: 'Language:', value: languageLabel() }"></ng-container>
+            </StackLayout>
+          }
+
+          <!-- Terms (web "emphasized" variant) -->
+          <StackLayout class="terms-panel">
+            <GridLayout columns="auto, *" (tap)="toggleTerms()" accessibilityRole="checkbox" [accessibilityValue]="controls.acceptTerms.value ? 'checked' : 'unchecked'">
+              <Label
+                col="0"
+                [text]="controls.acceptTerms.value ? '✓' : ''"
+                class="checkbox text-sm font-bold text-white text-center"
+                [class.checkbox-checked]="controls.acceptTerms.value"
+                verticalAlignment="top"
+              ></Label>
+              <Label col="1" class="text-sm text-gray-700 ml-3" textWrap="true">
+                <FormattedString>
+                  <Span text="I confirm that all information provided is accurate and complete. I accept the "></Span>
+                  <Span text="Terms & Conditions" class="font-semibold" color="#EA580C" (linkTap)="openTerms()"></Span>
+                  <Span text=" and "></Span>
+                  <Span text="Privacy Policy" class="font-semibold" color="#EA580C" (linkTap)="openPrivacy()"></Span>
+                  <Span text=" *" color="#F97316"></Span>
+                </FormattedString>
+              </Label>
+            </GridLayout>
+            <GridLayout columns="auto, auto" class="mt-3 ml-8">
+              <Label col="0" text="Read Terms & Conditions" class="text-xs font-semibold text-orange-600 mr-4" (tap)="openTerms()"></Label>
+              <Label col="1" text="Read Privacy Policy" class="text-xs font-semibold text-orange-600" (tap)="openPrivacy()"></Label>
+            </GridLayout>
+            @if (controls.acceptTerms.touched && controls.acceptTerms.invalid) {
+              <Label text="You must accept the terms and conditions to proceed" class="text-sm text-red-600 mt-2" textWrap="true"></Label>
+            }
+          </StackLayout>
+        }
+
+        <!-- Submission error -->
+        @if (submissionError(); as error) {
+          <GridLayout columns="auto, *" class="mt-6 p-4 rounded-xl bg-red-50 border border-red-200">
+            <Label col="0" text="⚠" class="text-base text-red-600 mr-3" verticalAlignment="top"></Label>
+            <Label col="1" [text]="error" class="text-sm font-medium text-red-700" textWrap="true"></Label>
+          </GridLayout>
+        }
+      </StackLayout>
+
+      <!-- Login link -->
+      <Label class="text-sm text-gray-600 text-center mt-6" textWrap="true" (tap)="openLogin()">
+        <FormattedString>
+          <Span text="Already have an account? "></Span>
+          <Span text="Log in" class="font-semibold" color="#EA580C"></Span>
+        </FormattedString>
+      </Label>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- Sticky step navigation -->
+  <StackLayout row="1" class="bg-white border-t border-gray-200 step-footer">
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" [class.px-4]="!screen.isTablet()">
+    <gk-step-nav
+      [current]="currentStep()"
+      [total]="totalSteps"
+      [canProceed]="isCurrentStepValid()"
+      [loading]="isSubmitting()"
+      [submitDisabled]="isSubmitDisabled()"
+      [submitLabel]="config.submitLabel"
+      [submitLoadingLabel]="config.submitLoadingLabel"
+      (previous)="previousStep()"
+      (next)="nextStep()"
+      (submit)="submit()"
+      (backToRole)="backToRoleSelection()"
+    ></gk-step-nav>
+    </StackLayout>
+  </StackLayout>
+</GridLayout>
+
+<!-- Reusable bits -->
+<ng-template #stepHeading let-title="title" let-subtitle="subtitle">
+  <StackLayout class="mb-6">
+    <Label [text]="title" class="text-2xl font-bold text-gray-900 text-center" textWrap="true"></Label>
+    <Label [text]="subtitle" class="text-sm text-gray-600 text-center mt-2" textWrap="true"></Label>
+  </StackLayout>
+</ng-template>
+
+<ng-template #summaryItem let-label="label" let-value="value">
+  <StackLayout [width]="screen.isTablet() ? '48%' : '100%'" class="mb-4">
+    <Label [text]="label" class="text-xs text-gray-500 mb-1"></Label>
+    <Label [text]="value || '—'" class="text-sm font-medium text-gray-900" textWrap="true"></Label>
+  </StackLayout>
+</ng-template>
+
+<ng-template #summaryRow let-label="label" let-value="value">
+  <GridLayout columns="110, *" class="mb-2">
+    <Label col="0" [text]="label" class="text-sm text-gray-600"></Label>
+    <Label col="1" [text]="value || '—'" class="text-sm font-medium text-gray-900" textWrap="true"></Label>
+  </GridLayout>
+</ng-template>

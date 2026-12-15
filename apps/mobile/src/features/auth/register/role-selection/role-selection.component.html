@@ -1,0 +1,163 @@
+<GridLayout class="page-gradient" (layoutChanged)="onLayout($event)">
+  <ScrollView>
+    <StackLayout
+      [width]="screen.wideContentWidth()"
+      horizontalAlignment="center"
+      class="py-8"
+      [class.px-4]="!screen.isTablet()"
+    >
+      <!-- Logo / wordmark -->
+      <Label horizontalAlignment="center" class="font-bold mb-8" [class.text-3xl]="!screen.isTablet()" [class.text-4xl]="screen.isTablet()">
+        <FormattedString>
+          <Span text="Guro" color="#1E3A8A"></Span>
+          <Span text="Konekt" color="#F97316"></Span>
+        </FormattedString>
+      </Label>
+
+      <!-- Header -->
+      <Label text="GETTING STARTED" class="text-sm font-semibold text-orange-600 text-center eyebrow"></Label>
+      <Label
+        text="Choose Your Path"
+        class="font-bold text-brand text-center mt-4"
+        [class.text-3xl]="!screen.isTablet()"
+        [class.text-4xl]="screen.isTablet()"
+        textWrap="true"
+      ></Label>
+      <Label
+        text="Whether you're seeking mentorship or ready to share your knowledge, there's a perfect role for you."
+        class="text-gray-700 text-center mt-4 mb-8"
+        [class.text-base]="!screen.isTablet()"
+        [class.text-lg]="screen.isTablet()"
+        textWrap="true"
+      ></Label>
+
+      <!-- Google sign-up in progress -->
+      @if (store.googleRegistration(); as google) {
+        <StackLayout class="rounded-2xl border-2 border-blue-100 bg-white p-5 mb-6">
+          <Label text="Signing up with Google" class="font-semibold text-gray-900 text-base"></Label>
+          <Label class="mt-1 text-sm text-gray-600" textWrap="true">
+            <FormattedString>
+              <Span text="Continuing as "></Span>
+              <Span [text]="google.prefill.email" class="font-medium" color="#111827"></Span>
+              <Span text=". Choose your role, then fill in the remaining details."></Span>
+            </FormattedString>
+          </Label>
+          <Label
+            text="Use email and password instead"
+            class="text-sm font-semibold text-orange-600 mt-3"
+            accessibilityRole="button"
+            (tap)="useDifferentMethod()"
+          ></Label>
+        </StackLayout>
+      }
+
+      <!-- Role cards: stacked on phones, side by side on tablets (web md:grid-cols-2) -->
+      <FlexboxLayout flexDirection="row" flexWrap="wrap" justifyContent="space-between" alignItems="stretch">
+        @for (card of cards; track card.role) {
+          <StackLayout
+            [width]="screen.isTablet() ? '48.5%' : '100%'"
+            class="role-card bg-white border-2 mb-5"
+            [class.p-6]="!screen.isTablet()"
+            [class.p-8]="screen.isTablet()"
+            [class.role-card-mentee]="card.role === 'mentee'"
+            [class.role-card-mentor]="card.role === 'mentor'"
+            [class.selected]="selectedRole() === card.role"
+            accessibilityRole="button"
+            [accessibilityLabel]="card.badge + ': ' + card.title + (selectedRole() === card.role ? ', selected' : '')"
+            (tap)="selectRole(card.role)"
+          >
+            <GridLayout columns="*, auto" class="mb-5">
+              <StackLayout col="0">
+                <Label
+                  [text]="card.badge.toUpperCase()"
+                  class="badge text-xs font-bold"
+                  [class.badge-mentee]="card.role === 'mentee'"
+                  [class.badge-mentor]="card.role === 'mentor'"
+                  horizontalAlignment="left"
+                ></Label>
+                <Label [text]="card.title" class="text-2xl font-bold text-gray-900 mt-4" textWrap="true"></Label>
+                <Label [text]="card.description" class="text-base text-gray-600 mt-3" textWrap="true" lineHeight="4"></Label>
+              </StackLayout>
+              <Label col="1" [text]="card.icon" class="text-4xl ml-3" verticalAlignment="top"></Label>
+            </GridLayout>
+
+            <StackLayout
+              class="rounded-xl p-4"
+              [class.bg-orange-50]="card.role === 'mentee'"
+              [class.bg-blue-50]="card.role === 'mentor'"
+            >
+              @for (bullet of card.bullets; track bullet) {
+                <GridLayout columns="auto, *" class="mb-3">
+                  <Label
+                    col="0"
+                    text="✓"
+                    class="check text-xs font-bold text-white text-center"
+                    [class.bg-orange-500]="card.role === 'mentee'"
+                    [class.bg-blue-600]="card.role === 'mentor'"
+                    verticalAlignment="top"
+                  ></Label>
+                  <Label col="1" [text]="bullet" class="text-sm font-medium text-gray-700 ml-3" textWrap="true"></Label>
+                </GridLayout>
+              }
+            </StackLayout>
+
+            <StackLayout
+              class="mt-6 pt-5 border-t-2"
+              [class.border-orange-100]="card.role === 'mentee'"
+              [class.border-blue-100]="card.role === 'mentor'"
+            >
+              <Label
+                [text]="selectedRole() === card.role ? '✓ Selected' : '→  Choose this path'"
+                class="pill text-sm font-semibold"
+                [class.pill-mentee]="card.role === 'mentee'"
+                [class.pill-mentor]="card.role === 'mentor'"
+                [class.pill-selected]="selectedRole() === card.role"
+                horizontalAlignment="left"
+              ></Label>
+            </StackLayout>
+          </StackLayout>
+        }
+      </FlexboxLayout>
+
+      <!-- CTA -->
+      <StackLayout class="border-t-2 border-gray-200 mt-4 pt-8" horizontalAlignment="center" [width]="'100%'">
+        <Button
+          text="Let's Get Started  🚀"
+          class="btn-primary"
+          horizontalAlignment="center"
+          [width]="screen.isTablet() ? 360 : '100%'"
+          [isEnabled]="!!selectedRole()"
+          (tap)="continue()"
+        ></Button>
+
+        @if (!store.googleRegistration()) {
+          <GridLayout columns="*, auto, *" class="mt-8 mb-5" [width]="screen.isTablet() ? 400 : '100%'" horizontalAlignment="center">
+            <StackLayout col="0" height="1" class="bg-gray-200" verticalAlignment="center"></StackLayout>
+            <Label col="1" text="or sign up faster with" class="text-sm text-gray-500 mx-3"></Label>
+            <StackLayout col="2" height="1" class="bg-gray-200" verticalAlignment="center"></StackLayout>
+          </GridLayout>
+
+          <GridLayout
+            columns="auto, *"
+            class="google-button"
+            [width]="screen.isTablet() ? 400 : '100%'"
+            horizontalAlignment="center"
+            [opacity]="isGoogleLoading() ? 0.6 : 1"
+            accessibilityRole="button"
+            accessibilityLabel="Sign up with Google"
+            (tap)="signUpWithGoogle()"
+          >
+            <Label col="0" text="G" class="google-g" verticalAlignment="center"></Label>
+            <Label
+              col="0"
+              colSpan="2"
+              [text]="isGoogleLoading() ? 'Connecting to Google…' : 'Sign up with Google'"
+              class="text-sm font-medium text-center google-text"
+              verticalAlignment="center"
+            ></Label>
+          </GridLayout>
+        }
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+</GridLayout>

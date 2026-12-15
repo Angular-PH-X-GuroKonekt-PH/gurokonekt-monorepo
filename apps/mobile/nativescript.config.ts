@@ -13,4 +13,6 @@ export default {
     discardUncaughtJsExceptions: false,
   },
   appPath: 'src',
-} as NativeScriptConfig;
+  // Tailwind is wired manually in webpack.config.js (root has Tailwind v4)
+  tailwind: { autoload: false },
+} as NativeScriptConfig & { tailwind: { autoload: boolean } };

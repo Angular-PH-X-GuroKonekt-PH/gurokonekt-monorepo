@@ -1,0 +1,121 @@
+/* Global styles — tokens and components follow apps/mobile/design.md */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+Page {
+  background-color: #ffffff;
+  font-family: 'Inter-Regular', 'Inter';
+  color: #4b5563; /* gray-600 */
+}
+
+/* Auth screens background (web: bg-gradient-to-br from-blue-50 via-orange-50 to-blue-50) */
+.page-gradient {
+  background: linear-gradient(to bottom right, #eff6ff, #fff7ed, #eff6ff);
+}
+
+/* Android defaults to uppercase, elevated buttons; match the web's flat, sentence-case buttons. */
+Button {
+  text-transform: none;
+  android-elevation: 0;
+  android-dynamic-elevation-offset: 0;
+  min-height: 44;
+}
+
+@layer components {
+  /* design.md §4.1 — primary gradient pill */
+  .btn-primary {
+    @apply rounded-full px-8 py-4 text-base text-white text-center;
+    font-family: 'Inter-Bold', 'Inter';
+    font-weight: 700;
+    background: linear-gradient(to right, #f97316, #fb923c);
+  }
+  .btn-primary:highlighted {
+    opacity: 0.85;
+  }
+  .btn-primary[isEnabled='false'] {
+    background: #d1d5db; /* gray-300 */
+  }
+
+  /* design.md §4.1 — outline */
+  .btn-outline {
+    @apply rounded-full px-8 py-3 text-base text-center border-2 border-orange-500 text-orange-600 bg-transparent;
+    font-family: 'Inter-SemiBold', 'Inter';
+    font-weight: 600;
+  }
+  .btn-outline:highlighted {
+    @apply bg-orange-50;
+  }
+
+  /* design.md §4.2 — mirrors web .form-control-input */
+  .input {
+    @apply rounded-xl border-2 border-gray-200 px-4 py-3 text-base text-gray-900 bg-white;
+    placeholder-color: #d1d5db; /* gray-300 */
+  }
+  .input-focused {
+    @apply border-orange-500;
+  }
+  .input-error {
+    @apply border-red-600;
+  }
+  .input-disabled {
+    @apply bg-gray-100 text-gray-600;
+  }
+
+  /* Registration step navigation (web registration-step-nav) */
+  .btn-secondary {
+    @apply rounded-xl border-2 border-gray-300 bg-white px-4 py-3 text-sm text-gray-700;
+    font-family: 'Inter-SemiBold', 'Inter';
+    font-weight: 600;
+  }
+  .btn-secondary:highlighted {
+    @apply border-gray-400;
+  }
+  .btn-step-next,
+  .btn-submit {
+    @apply rounded-xl px-5 py-3 text-sm text-white;
+    font-family: 'Inter-SemiBold', 'Inter';
+    font-weight: 600;
+    background: linear-gradient(to right, #f97316, #fb923c);
+  }
+  .btn-submit {
+    font-family: 'Inter-Bold', 'Inter';
+    font-weight: 700;
+    background: linear-gradient(to right, #22c55e, #4ade80);
+  }
+  .btn-step-next[isEnabled='false'],
+  .btn-submit[isEnabled='false'] {
+    background: #d1d5db;
+  }
+  .btn-step-next:highlighted,
+  .btn-submit:highlighted {
+    opacity: 0.85;
+  }
+
+  /* design.md §4.3 — base card */
+  .card {
+    @apply rounded-2xl bg-white border border-gray-200 p-4;
+  }
+}
+
+/*
+ * Inter weights ship as separate files, so each weight utility also switches
+ * font-family (Android resolves by file name, iOS by PostScript name).
+ * Declared after @tailwind utilities so they override the core font-weight classes.
+ */
+.font-normal {
+  font-family: 'Inter-Regular', 'Inter';
+  font-weight: 400;
+}
+.font-medium {
+  font-family: 'Inter-Medium', 'Inter';
+  font-weight: 500;
+}
+.font-semibold {
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.font-bold {
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+}
