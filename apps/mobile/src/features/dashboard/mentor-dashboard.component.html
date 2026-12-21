@@ -115,15 +115,7 @@
                 <Label [text]="when(booking)" class="text-xs text-slate-500 mt-1"></Label>
               </StackLayout>
               <gk-status-pill row="0" col="2" [status]="booking.status" verticalAlignment="center"></gk-status-pill>
-              <Label
-                row="0"
-                col="3"
-                text="⋯"
-                class="row-menu"
-                accessibilityLabel="Open booking actions"
-                verticalAlignment="center"
-                (tap)="openActions(booking)"
-              ></Label>
+              <gk-icon row="0" col="3" name="chevron-right" color="#CBD5E1" [size]="16" class="ml-2" verticalAlignment="center"></gk-icon>
               <Label
                 row="1"
                 col="1"

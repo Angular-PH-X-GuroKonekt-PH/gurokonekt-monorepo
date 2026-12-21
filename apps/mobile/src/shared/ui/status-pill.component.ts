@@ -27,6 +27,7 @@ const FALLBACK = { bg: '#F3F4F6', fg: '#374151', border: '#E5E7EB' };
       [color]="colors().fg"
       [borderColor]="colors().border"
       [borderWidth]="variant() === 'details' ? 1 : 0"
+      verticalAlignment="center"
     ></Label>
   `,
   styles: [

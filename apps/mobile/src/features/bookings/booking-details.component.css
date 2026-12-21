@@ -1,0 +1,109 @@
+.topbar {
+  padding: 8 12;
+  border-bottom-width: 1;
+  border-bottom-color: #f3f4f6;
+}
+.retry {
+  border-radius: 999;
+  padding: 10 24;
+  background-color: #f97316;
+  color: #ffffff;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.card {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #e5e7eb;
+  padding: 16;
+}
+.avatar {
+  border-radius: 26;
+}
+.eyebrow {
+  font-size: 11;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #9ca3af;
+  letter-spacing: 0.08;
+}
+.section-title {
+  font-size: 15;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #111827;
+}
+.note {
+  border-left-width: 3;
+  padding: 4 0 4 12;
+}
+.note-mentee {
+  border-left-color: #fb923c;
+}
+.note-mentor {
+  border-left-color: #60a5fa;
+}
+.note-title {
+  font-size: 13;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #475569;
+}
+.note-body {
+  margin-top: 2;
+  font-size: 14;
+  color: #334155;
+}
+.link-button {
+  border-radius: 999;
+  padding: 8 18;
+  min-height: 40;
+  background-color: #f97316;
+  color: #ffffff;
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.link-disabled {
+  background-color: #e5e7eb;
+  color: #9ca3af;
+}
+.footer {
+  border-top-width: 1;
+  border-top-color: #e5e7eb;
+}
+.action {
+  border-radius: 10;
+  min-height: 48;
+  margin: 4;
+  font-size: 15;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.action[isEnabled='false'] {
+  opacity: 0.5;
+}
+.action-primary {
+  background-color: #f97316;
+  color: #ffffff;
+}
+.action-success {
+  background-color: #15803d;
+  color: #ffffff;
+}
+.action-info {
+  background-color: #1d4ed8;
+  color: #ffffff;
+}
+.action-danger {
+  background-color: #ffffff;
+  border-width: 1;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+.action-neutral {
+  background-color: #ffffff;
+  border-width: 1;
+  border-color: #d1d5db;
+  color: #374151;
+}

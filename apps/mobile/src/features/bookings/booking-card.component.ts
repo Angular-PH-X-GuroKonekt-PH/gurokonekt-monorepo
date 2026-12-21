@@ -3,17 +3,18 @@ import { NativeScriptCommonModule } from '@nativescript/angular';
 import type { BookingCardInterface } from '@gurokonekt/models/interfaces/booking/booking.model';
 import { formatDate, formatTime } from '../../core/device/date-format';
 import { FALLBACK_AVATAR } from '../../core/profile/profile.service';
+import { IconComponent } from '../../shared/ui/icon.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 
 export type Counterparty = 'mentor' | 'mentee';
 
 /**
  * One web bookings-table row as a card: counterparty, date & time, status,
- * mentor/mentee notes and the ⋯ actions button.
+ * mentor/mentee notes. Tapping it opens the Booking Details screen.
  */
 @Component({
   selector: 'gk-booking-card',
-  imports: [NativeScriptCommonModule, StatusPillComponent],
+  imports: [NativeScriptCommonModule, StatusPillComponent, IconComponent],
   schemas: [NO_ERRORS_SCHEMA],
   template: `
     <StackLayout class="card bg-white" (tap)="opened.emit(booking())">
@@ -27,14 +28,7 @@ export type Counterparty = 'mentor' | 'mentee';
             <Label [text]="roleLabel()" class="text-sm text-gray-500"></Label>
           }
         </StackLayout>
-        <Label
-          col="2"
-          text="⋯"
-          class="menu-button"
-          accessibilityLabel="Open booking actions"
-          verticalAlignment="center"
-          (tap)="actions.emit(booking())"
-        ></Label>
+        <gk-icon col="2" name="chevron-right" color="#9CA3AF" [size]="18" verticalAlignment="center"></gk-icon>
       </GridLayout>
 
       <GridLayout columns="*, auto" rows="auto" class="mt-3">
@@ -65,11 +59,6 @@ export type Counterparty = 'mentor' | 'mentee';
       .avatar {
         border-radius: 22;
       }
-      .menu-button {
-        font-size: 22;
-        color: #6b7280;
-        padding: 0 8;
-      }
       .notes {
         padding-top: 10;
         border-top-width: 1;
@@ -96,7 +85,6 @@ export class BookingCardComponent {
   readonly counterparty = input.required<Counterparty>();
   readonly timezone = input<string | null>(null);
   readonly opened = output<BookingCardInterface>();
-  readonly actions = output<BookingCardInterface>();
 
   protected readonly person = computed(() => this.booking()[this.counterparty()] ?? null);
   protected readonly roleLabel = computed(() => (this.counterparty() === 'mentor' ? 'Mentor' : 'Mentee'));

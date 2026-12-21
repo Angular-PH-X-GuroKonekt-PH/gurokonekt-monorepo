@@ -46,7 +46,6 @@
                 [counterparty]="counterparty()"
                 [timezone]="profile.displayTimezone()"
                 (opened)="openDetails($event)"
-                (actions)="openActions($event)"
               ></gk-booking-card>
             }
             @if (store.loadingMore()) {

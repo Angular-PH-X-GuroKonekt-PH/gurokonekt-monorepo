@@ -81,9 +81,9 @@ export class MenteeDashboardComponent implements OnInit {
     this.router.navigate(['/home', tab], { queryParams });
   }
 
-  /** Web: row → /booking-overview?bookingId=, history "View all" → ?tab=Completed. */
+  /** Row → Booking Details screen; history "View all" → Bookings ?tab=Completed. */
   protected openBooking(booking: BookingCardInterface): void {
-    this.goToTab('bookings', { bookingId: booking.id });
+    this.router.navigate(['/booking', booking.id]);
   }
 
   protected openMentor(mentor: MentorSearchItemInterface): void {

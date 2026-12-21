@@ -1,4 +1,4 @@
-import { Component, NO_ERRORS_SCHEMA, OnInit, ViewContainerRef, computed, inject, signal } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { Utils } from '@nativescript/core';
 import { BookingCardInterface } from '@gurokonekt/models/interfaces/booking/booking.model';
@@ -30,7 +30,6 @@ export class MentorDashboardComponent implements OnInit {
   private readonly router = inject(RouterExtensions);
   private readonly bookingService = inject(BookingService);
   private readonly actions = inject(BookingActionsService);
-  private readonly viewContainerRef = inject(ViewContainerRef);
   protected readonly profile = inject(ProfileService);
   protected readonly screen = inject(ScreenService);
 
@@ -52,6 +51,20 @@ export class MentorDashboardComponent implements OnInit {
   });
 
   protected readonly fallbackAvatar = FALLBACK_AVATAR;
+
+  constructor() {
+    // Refresh stats and rows after an action on the Booking Details screen.
+    let first = true;
+    effect(() => {
+      this.actions.changes();
+      if (first) {
+        first = false;
+        return;
+      }
+      void this.loadDashboard();
+      void this.loadBookings();
+    });
+  }
 
   ngOnInit(): void {
     void this.profile.ensureLoaded();
@@ -107,16 +120,8 @@ export class MentorDashboardComponent implements OnInit {
     return `${formatDate(booking.sessionDateTime, tz)}, ${formatTime(booking.sessionDateTime, tz)}`;
   }
 
-  protected async openDetails(booking: BookingCardInterface): Promise<void> {
-    await this.actions.showDetails('mentor', booking, this.viewContainerRef);
-  }
-
-  /** Same ⋯ actions as the web dashboard table; refresh stats and rows after a change. */
-  protected async openActions(booking: BookingCardInterface): Promise<void> {
-    if (await this.actions.openMenu('mentor', booking, this.viewContainerRef)) {
-      void this.loadDashboard();
-      void this.loadBookings();
-    }
+  protected openDetails(booking: BookingCardInterface): void {
+    this.router.navigate(['/booking', booking.id]);
   }
 
   protected viewAllBookings(): void {

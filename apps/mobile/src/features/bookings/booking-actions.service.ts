@@ -1,88 +1,63 @@
-import { Injectable, ViewContainerRef, inject } from '@angular/core';
+import { Injectable, ViewContainerRef, inject, signal } from '@angular/core';
 import { ModalDialogService } from '@nativescript/angular';
-import { Dialogs, Utils } from '@nativescript/core';
-import { BookingCardInterface, BookingStatus } from '@gurokonekt/models/interfaces/booking/booking.model';
+import { Utils } from '@nativescript/core';
+import { BookingCardInterface } from '@gurokonekt/models/interfaces/booking/booking.model';
 import { BookingService } from '../../core/booking/booking.service';
 import { ProfileService } from '../../core/profile/profile.service';
-import { ReviewService } from '../../core/review/review.service';
 import { ToastService } from '../../shared/ui/toast.service';
-import { BookingActionId, bookingActionsFor } from './booking-actions';
-import { BookingDetailsContext, BookingDetailsModalComponent } from './booking-details-modal.component';
+import { BookingActionId } from './booking-actions';
 import { MenteeCancelModalComponent, MenteeReviewModalComponent } from './mentee-modals.component';
 import { MentorAction, MentorActionContext, MentorActionModalComponent } from './mentor-action-modal.component';
 
-const CANCEL = 'Cancel';
+const MENTOR_ACTIONS: Partial<Record<BookingActionId, MentorAction>> = {
+  approve: 'approve',
+  update: 'update',
+  reject: 'reject',
+  'mentor-cancel': 'cancel',
+};
 
 /**
- * Opens the actions menu (native action sheet in place of the web ⋯ dropdown),
- * the details sheet and each action's modal. Resolves true when the booking
- * changed, so the caller can refresh its list.
+ * Runs one booking action (the buttons on the Booking Details screen) and
+ * opens its modal. Bumps `changes` when a booking changed so open lists and
+ * dashboards can refresh.
  */
 @Injectable({ providedIn: 'root' })
 export class BookingActionsService {
   private readonly modal = inject(ModalDialogService);
   private readonly bookings = inject(BookingService);
-  private readonly reviews = inject(ReviewService);
   private readonly profile = inject(ProfileService);
   private readonly toast = inject(ToastService);
 
-  async openMenu(viewer: 'mentee' | 'mentor', booking: BookingCardInterface, vcr: ViewContainerRef): Promise<boolean> {
-    const reviewed =
-      viewer === 'mentee' && booking.status === BookingStatus.COMPLETED ? await this.reviews.hasReview(booking.id) : false;
-    const items = bookingActionsFor(viewer, booking, { reviewed });
-    const choice = await Dialogs.action({
-      message: 'Booking actions',
-      cancelButtonText: CANCEL,
-      actions: items.map((item) => item.label),
-    });
-    const picked = items.find((item) => item.label === choice);
-    return picked ? this.run(viewer, picked.id, booking, vcr) : false;
-  }
+  /** Incremented after any successful change. */
+  readonly changes = signal(0);
 
-  async showDetails(viewer: 'mentee' | 'mentor', booking: BookingCardInterface, vcr: ViewContainerRef): Promise<void> {
-    await this.show(BookingDetailsModalComponent, vcr, {
-      booking,
-      timezone: this.profile.displayTimezone(),
-      viewer,
-    } satisfies BookingDetailsContext);
-  }
-
-  /** Deep link (?bookingId=): load it (min 600 ms like web) then show details. */
-  async showDetailsById(viewer: 'mentee' | 'mentor', bookingId: string, vcr: ViewContainerRef): Promise<void> {
-    const [booking] = await Promise.all([this.bookings.getById(bookingId), new Promise((r) => setTimeout(r, 600))]);
-    if (!booking) {
-      this.toast.error('Unable to load the related booking.');
-      return;
-    }
-    await this.showDetails(viewer, booking, vcr);
-  }
-
-  private async run(
-    viewer: 'mentee' | 'mentor',
-    action: BookingActionId,
-    booking: BookingCardInterface,
-    vcr: ViewContainerRef,
-  ): Promise<boolean> {
+  /** Resolves true when the booking changed. */
+  async run(action: BookingActionId, booking: BookingCardInterface, vcr: ViewContainerRef): Promise<boolean> {
+    let changed = false;
     switch (action) {
       case 'details':
-        await this.showDetails(viewer, booking, vcr);
         return false;
       case 'join':
         if (booking.sessionLink) Utils.openUrl(booking.sessionLink);
         return false;
       case 'mentee-cancel':
-        return !!(await this.show(MenteeCancelModalComponent, vcr, booking));
+        changed = !!(await this.show(MenteeCancelModalComponent, vcr, booking));
+        break;
       case 'review':
-        return !!(await this.show(MenteeReviewModalComponent, vcr, booking));
+        changed = !!(await this.show(MenteeReviewModalComponent, vcr, booking));
+        break;
       case 'complete':
-        return this.complete(booking);
+        changed = await this.complete(booking);
+        break;
       default:
-        return !!(await this.show(MentorActionModalComponent, vcr, {
-          action: MENTOR_ACTIONS[action],
+        changed = !!(await this.show(MentorActionModalComponent, vcr, {
+          action: MENTOR_ACTIONS[action] as MentorAction,
           booking,
           timezone: this.profile.displayTimezone(),
         } satisfies MentorActionContext));
     }
+    if (changed) this.changes.update((n) => n + 1);
+    return changed;
   }
 
   /** Web markAsCompleted: runs immediately, no confirmation. */
@@ -110,10 +85,3 @@ export class BookingActionsService {
     });
   }
 }
-
-const MENTOR_ACTIONS: Partial<Record<BookingActionId, MentorAction>> = {
-  approve: 'approve',
-  update: 'update',
-  reject: 'reject',
-  'mentor-cancel': 'cancel',
-};

@@ -6,6 +6,7 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { RegistrationConfirmationComponent } from './features/auth/register/confirmation/registration-confirmation.component';
 import { RegistrationFormComponent } from './features/auth/register/registration-form/registration-form.component';
 import { RoleSelectionComponent } from './features/auth/register/role-selection/role-selection.component';
+import { BookingDetailsComponent } from './features/bookings/booking-details.component';
 import { BookSessionComponent } from './features/mentors/book-session.component';
 import { FindMentorsComponent } from './features/mentors/find-mentors.component';
 import { MentorProfileComponent } from './features/mentors/mentor-profile.component';
@@ -50,6 +51,9 @@ export const routes: Routes = [
       { path: 'profile', component: ProfileTabComponent },
     ],
   },
+
+  // Booking Details (both roles), pushed over the tabs
+  { path: 'booking/:bookingId', component: BookingDetailsComponent, canActivate: [signedInGuard] },
 
   // Mentee: mentor profile and booking, pushed over the tabs (web mentor-profile/:id, book-session/:id)
   { path: 'mentor/:mentorId', component: MentorProfileComponent, canActivate: [signedInGuard] },

@@ -1,0 +1,89 @@
+<GridLayout rows="auto, *, auto" class="bg-gray-50">
+  <GridLayout row="0" columns="auto, *" rows="auto" class="topbar bg-white">
+    <GridLayout col="0" width="40" height="40" accessibilityLabel="Back" (tap)="back()">
+      <gk-icon name="chevron-left" color="#374151" [size]="22"></gk-icon>
+    </GridLayout>
+    <Label col="1" text="Booking Details" class="text-lg font-semibold text-gray-900 ml-1" verticalAlignment="center"></Label>
+  </GridLayout>
+
+  @if (loading() && !booking()) {
+    <ActivityIndicator row="1" busy="true" color="#F97316" width="40" height="40" verticalAlignment="center"></ActivityIndicator>
+  } @else if (!booking()) {
+    <StackLayout row="1" verticalAlignment="center" horizontalAlignment="center" class="px-8">
+      <Label text="Unable to load the related booking." class="text-base font-semibold text-gray-900 text-center" textWrap="true"></Label>
+      <Button text="Try again" class="retry mt-4" (tap)="load()"></Button>
+    </StackLayout>
+  } @else {
+    <ScrollView row="1">
+      <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-4">
+        <!-- Who -->
+        <GridLayout columns="auto, *, auto" rows="auto" class="card bg-white">
+          <Image col="0" [src]="avatar()" width="52" height="52" class="avatar" stretch="aspectFill"></Image>
+          <StackLayout col="1" class="ml-3" verticalAlignment="center">
+            <Label [text]="roleLabel().toUpperCase()" class="eyebrow"></Label>
+            <Label [text]="name()" class="text-base font-semibold text-gray-900" textWrap="true"></Label>
+          </StackLayout>
+          <gk-status-pill col="2" [status]="booking()!.status" variant="details" verticalAlignment="center"></gk-status-pill>
+        </GridLayout>
+
+        <!-- Schedule -->
+        <StackLayout class="card bg-white mt-3">
+          <Label text="Schedule" class="section-title"></Label>
+          <GridLayout columns="auto, *" rows="auto" class="mt-2">
+            <gk-icon col="0" name="calendar-days" color="#F97316" [size]="20" verticalAlignment="top"></gk-icon>
+            <StackLayout col="1" class="ml-3">
+              <Label [text]="formatDate(booking()!.sessionDateTime, timezone())" class="text-sm font-medium text-gray-900"></Label>
+              <Label [text]="formatTime(booking()!.sessionDateTime, timezone())" class="text-sm text-gray-600"></Label>
+            </StackLayout>
+          </GridLayout>
+          @if (showLink()) {
+            <Button
+              text="Open session link"
+              class="link-button mt-3"
+              [class.link-disabled]="!booking()!.sessionLink"
+              [isEnabled]="!!booking()!.sessionLink"
+              horizontalAlignment="left"
+              (tap)="openLink()"
+            ></Button>
+            @if (!booking()!.sessionLink) {
+              <Label text="No link provided" class="text-xs text-gray-400 mt-1"></Label>
+            }
+          }
+        </StackLayout>
+
+        <!-- Notes -->
+        <StackLayout class="card bg-white mt-3">
+          <Label text="Notes" class="section-title"></Label>
+          <StackLayout class="note note-mentee mt-2">
+            <Label text="Mentee Notes" class="note-title"></Label>
+            <Label [text]="booking()!.menteeNotes || copy().noMenteeNotes" class="note-body" textWrap="true"></Label>
+          </StackLayout>
+          <StackLayout class="note note-mentor mt-3">
+            <Label text="Mentor Notes" class="note-title"></Label>
+            <Label [text]="booking()!.mentorNotes || copy().noMentorNotes" class="note-body" textWrap="true"></Label>
+          </StackLayout>
+        </StackLayout>
+
+        <Label [text]="bookedLine()" class="text-xs text-gray-400 mt-4 mb-2 text-center"></Label>
+      </StackLayout>
+    </ScrollView>
+
+    <!-- Actions -->
+    @if (buttons().length) {
+      <StackLayout row="2" class="footer bg-white">
+        <FlexboxLayout [width]="screen.contentWidth()" horizontalAlignment="center" flexWrap="wrap" justifyContent="space-between" class="px-4 pt-3 pb-4">
+          @for (action of buttons(); track action.id) {
+            <Button
+              [text]="action.label"
+              class="action"
+              [ngClass]="'action-' + styleOf(action.id)"
+              [flexGrow]="1"
+              [isEnabled]="!busy()"
+              (tap)="act(action)"
+            ></Button>
+          }
+        </FlexboxLayout>
+      </StackLayout>
+    }
+  }
+</GridLayout>

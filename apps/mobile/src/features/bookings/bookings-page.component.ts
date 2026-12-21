@@ -1,6 +1,6 @@
-import { Component, NO_ERRORS_SCHEMA, OnInit, ViewContainerRef, computed, inject, input } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, OnInit, computed, effect, inject, input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NativeScriptCommonModule } from '@nativescript/angular';
+import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { Dialogs, ScrollEventData, ScrollView } from '@nativescript/core';
 import type { BookingCardInterface, BookingSortBy, BookingSortOrder, BookingTab } from '@gurokonekt/models/interfaces/booking/booking.model';
 import { AuthSessionStore } from '../../core/auth/auth-session';
@@ -48,7 +48,7 @@ export class BookingsPageComponent implements OnInit {
   private readonly sessionStore = inject(AuthSessionStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly vcr = inject(ViewContainerRef);
+  private readonly routerExtensions = inject(RouterExtensions);
   protected readonly profile = inject(ProfileService);
   protected readonly screen = inject(ScreenService);
 
@@ -63,6 +63,19 @@ export class BookingsPageComponent implements OnInit {
     return userId ? this.bookings.listForUser(userId, query) : Promise.resolve({ items: [], total: 0 });
   });
 
+  constructor() {
+    // Reload after an action on the Booking Details screen.
+    let first = true;
+    effect(() => {
+      this.actions.changes();
+      if (first) {
+        first = false;
+        return;
+      }
+      void this.store.reload();
+    });
+  }
+
   ngOnInit(): void {
     void this.profile.ensureLoaded();
     const params = this.route.snapshot.queryParamMap;
@@ -72,7 +85,7 @@ export class BookingsPageComponent implements OnInit {
 
     this.route.queryParamMap.subscribe((map) => {
       const bookingId = map.get('bookingId');
-      if (bookingId) void this.openFromLink(bookingId);
+      if (bookingId) this.openFromLink(bookingId);
     });
   }
 
@@ -116,17 +129,13 @@ export class BookingsPageComponent implements OnInit {
     if (view.scrollableHeight - args.scrollY < 300) void this.store.loadMore();
   }
 
-  protected async openDetails(booking: BookingCardInterface): Promise<void> {
-    await this.actions.showDetails(this.viewer(), booking, this.vcr);
+  protected openDetails(booking: BookingCardInterface): void {
+    this.routerExtensions.navigate(['/booking', booking.id]);
   }
 
-  protected async openActions(booking: BookingCardInterface): Promise<void> {
-    if (await this.actions.openMenu(this.viewer(), booking, this.vcr)) void this.store.reload();
-  }
-
-  private async openFromLink(bookingId: string): Promise<void> {
-    await this.actions.showDetailsById(this.viewer(), bookingId, this.vcr);
-    // Web clears bookingId when the details close.
+  /** ?bookingId= (dashboard rows, notifications) opens the details screen. */
+  private openFromLink(bookingId: string): void {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { bookingId: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.routerExtensions.navigate(['/booking', bookingId]);
   }
 }

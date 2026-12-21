@@ -18,8 +18,8 @@ const STYLES: Partial<Record<BookingStatus, { label: string; icon: string; bg: s
   schemas: [NO_ERRORS_SCHEMA],
   template: `
     @if (style(); as s) {
-      <GridLayout columns="auto, auto" rows="auto" class="badge" [backgroundColor]="s.bg" horizontalAlignment="left">
-        <gk-icon col="0" [name]="s.icon" [color]="s.fg" [size]="14"></gk-icon>
+      <GridLayout columns="auto, auto" rows="auto" class="badge" [backgroundColor]="s.bg" horizontalAlignment="left" verticalAlignment="center">
+        <gk-icon col="0" [name]="s.icon" [color]="s.fg" [size]="14" verticalAlignment="center"></gk-icon>
         <Label col="1" [text]="s.label" class="badge-text ml-1" [color]="s.fg" verticalAlignment="center"></Label>
       </GridLayout>
     }
