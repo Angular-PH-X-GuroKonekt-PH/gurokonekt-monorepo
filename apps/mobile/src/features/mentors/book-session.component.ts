@@ -15,6 +15,7 @@ import { FALLBACK_AVATAR, ProfileService } from '../../core/profile/profile.serv
 import { IconComponent } from '../../shared/ui/icon.component';
 import { MonthCalendarComponent } from '../../shared/ui/month-calendar.component';
 import { ToastService } from '../../shared/ui/toast.service';
+import { NotificationService } from '../../core/notifications/notification.service';
 import { BOOKING_DATE_RANGE_DAYS, bookingSlotKey, buildAvailableBookingDates, formatTimeTo12Hour } from './mentor-time.util';
 
 const NOTES_MAX = 300;
@@ -40,6 +41,7 @@ export class BookSessionComponent implements OnInit {
   private readonly bookings = inject(BookingService);
   private readonly viewer = inject(ProfileService);
   private readonly toast = inject(ToastService);
+  private readonly notifications = inject(NotificationService);
   protected readonly screen = inject(ScreenService);
 
   protected readonly mentorId = this.route.snapshot.paramMap.get('mentorId') ?? '';
@@ -148,6 +150,7 @@ export class BookSessionComponent implements OnInit {
 
     if (result.ok) {
       this.toast.success('Your booking request has been submitted and is pending mentor approval.', 'Booking Request Sent');
+      void this.notifications.refresh(); // web refreshNotifications()
       // Web goes to /booking-overview; leave the profile/book screens out of history.
       this.router.navigate(['/home', 'bookings'], { clearHistory: true });
     } else {

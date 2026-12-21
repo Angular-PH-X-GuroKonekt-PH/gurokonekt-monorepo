@@ -54,6 +54,11 @@ export const API_ENDPOINTS = {
     create: '/booking',
     mentorBookedSlots: (mentorId: string) => `/booking/mentor/${mentorId}/booked-slots`,
   },
+  notifications: {
+    me: '/notification/me',
+    read: (id: string) => `/notification/${id}/read`,
+    byId: (id: string) => `/notification/${id}`,
+  },
   reviews: '/reviews',
   search: {
     list: '/search',

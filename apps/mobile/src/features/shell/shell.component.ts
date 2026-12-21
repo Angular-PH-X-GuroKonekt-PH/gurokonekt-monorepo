@@ -1,12 +1,14 @@
-import { Component, NO_ERRORS_SCHEMA, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, OnInit, ViewContainerRef, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
+import { ModalDialogService, NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { Page } from '@nativescript/core';
 import { filter } from 'rxjs';
 import { AuthSessionStore } from '../../core/auth/auth-session';
 import { ScreenService } from '../../core/layout/screen.service';
+import { NotificationService } from '../../core/notifications/notification.service';
 import { ProfileService } from '../../core/profile/profile.service';
 import { IconComponent } from '../../shared/ui/icon.component';
+import { NotificationsSheetComponent } from '../notifications/notifications-sheet.component';
 
 export interface ShellTab {
   path: string;
@@ -39,7 +41,7 @@ const MENTOR_TABS: ShellTab[] = [
   template: `
     <GridLayout rows="auto, *, auto" class="bg-gray-50" (layoutChanged)="onLayout($event)">
       <!-- Header -->
-      <GridLayout row="0" columns="auto, *, auto" rows="auto" class="header bg-white">
+      <GridLayout row="0" columns="auto, *, auto, auto" rows="auto" class="header bg-white">
         <Image col="0" src="~/assets/logos/logo-light.png" width="32" height="32" stretch="aspectFit" verticalAlignment="center"></Image>
         @if (isMentor()) {
           <StackLayout col="1" class="ml-2" verticalAlignment="center">
@@ -54,8 +56,20 @@ const MENTOR_TABS: ShellTab[] = [
             </FormattedString>
           </Label>
         }
+        <!-- Notifications bell (web navbar) -->
+        <GridLayout col="2" width="40" height="40" class="mr-2" verticalAlignment="center" accessibilityLabel="Notifications" (tap)="openNotifications()">
+          <gk-icon name="bell" color="#475569" [size]="24"></gk-icon>
+          @if (notifications.unreadCount() > 0) {
+            <Label
+              [text]="notifications.unreadCount()"
+              class="bell-badge"
+              horizontalAlignment="right"
+              verticalAlignment="top"
+            ></Label>
+          }
+        </GridLayout>
         <Image
-          col="2"
+          col="3"
           [src]="profile.avatarUrl()"
           width="36"
           height="36"
@@ -95,6 +109,20 @@ const MENTOR_TABS: ShellTab[] = [
         border-bottom-width: 1;
         border-bottom-color: #f3f4f6;
       }
+      .bell-badge {
+        min-width: 18;
+        height: 18;
+        border-radius: 9;
+        border-width: 2;
+        border-color: #ffffff;
+        background-color: #f97316;
+        color: #ffffff;
+        padding: 0 4;
+        font-size: 10;
+        font-family: 'Inter-SemiBold', 'Inter';
+        font-weight: 600;
+        text-align: center;
+      }
       .header-avatar {
         border-radius: 18;
         border-width: 1;
@@ -127,7 +155,10 @@ export class ShellComponent implements OnInit {
   private readonly sessionStore = inject(AuthSessionStore);
   private readonly router = inject(Router);
   private readonly routerExtensions = inject(RouterExtensions);
+  private readonly modal = inject(ModalDialogService);
+  private readonly vcr = inject(ViewContainerRef);
   protected readonly profile = inject(ProfileService);
+  protected readonly notifications = inject(NotificationService);
   protected readonly screen = inject(ScreenService);
 
   protected readonly isMentor = computed(() => this.sessionStore.session()?.user.role?.toLowerCase() === 'mentor');
@@ -150,6 +181,17 @@ export class ShellComponent implements OnInit {
   protected onLayout(args: { object: { getActualSize(): { width: number; height: number } } }): void {
     const size = args.object.getActualSize();
     this.screen.updateFromSize(size.width, size.height);
+  }
+
+  /** Opens the notifications sheet; a booking or session notification opens its booking. */
+  protected async openNotifications(): Promise<void> {
+    const bookingId = (await this.modal.showModal(NotificationsSheetComponent, {
+      viewContainerRef: this.vcr,
+      fullscreen: __ANDROID__,
+      animated: true,
+      ios: { presentationStyle: UIModalPresentationStyle.PageSheet },
+    })) as string | null | undefined;
+    if (bookingId) this.routerExtensions.navigate(['/booking', bookingId]);
   }
 
   protected go(path: string): void {

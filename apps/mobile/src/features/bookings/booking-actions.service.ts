@@ -1,4 +1,5 @@
 import { Injectable, ViewContainerRef, inject, signal } from '@angular/core';
+import { NotificationService } from '../../core/notifications/notification.service';
 import { ModalDialogService } from '@nativescript/angular';
 import { Utils } from '@nativescript/core';
 import { BookingCardInterface } from '@gurokonekt/models/interfaces/booking/booking.model';
@@ -30,6 +31,7 @@ export class BookingActionsService {
 
   /** Incremented after any successful change. */
   readonly changes = signal(0);
+  private readonly notifications = inject(NotificationService);
 
   /** Resolves true when the booking changed. */
   async run(action: BookingActionId, booking: BookingCardInterface, vcr: ViewContainerRef): Promise<boolean> {
@@ -56,7 +58,11 @@ export class BookingActionsService {
           timezone: this.profile.displayTimezone(),
         } satisfies MentorActionContext));
     }
-    if (changed) this.changes.update((n) => n + 1);
+    if (changed) {
+      this.changes.update((n) => n + 1);
+      // Approvals, cancellations etc. create notifications (web refreshes them too).
+      void this.notifications.refresh();
+    }
     return changed;
   }
 
