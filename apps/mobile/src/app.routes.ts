@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { entryGuard, profileSetupGuard, signedInGuard, signedOutGuard } from './core/auth/auth.guards';
+import { ManageAvailabilityComponent } from './features/availability/manage-availability.component';
 import { ActivateAccountComponent } from './features/account/activate-account/activate-account.component';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RegistrationConfirmationComponent } from './features/auth/register/confirmation/registration-confirmation.component';
@@ -14,17 +15,9 @@ import { SecuritySetupComponent } from './features/security-setup/security-setup
 import { ShellComponent } from './features/shell/shell.component';
 import {
   BookingsTabComponent,
-  ComingSoonTabComponent,
   DashboardTabComponent,
   ProfileTabComponent,
 } from './features/shell/tabs.component';
-
-/** Placeholder routes for screens arriving in later phases (web route in `webPath`). */
-const comingSoon = (path: string, title: string, icon: string, webPath: string) => ({
-  path,
-  component: ComingSoonTabComponent,
-  data: { title, icon, webPath },
-});
 
 export const routes: Routes = [
   // App start: continue a saved session, else Login.
@@ -53,7 +46,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardTabComponent },
       { path: 'find-mentors', component: FindMentorsComponent },
       { path: 'bookings', component: BookingsTabComponent },
-      comingSoon('availability', 'Availability', 'calendar-days', 'manage-availability'),
+      { path: 'availability', component: ManageAvailabilityComponent },
       { path: 'profile', component: ProfileTabComponent },
     ],
   },

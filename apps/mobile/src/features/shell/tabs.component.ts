@@ -1,5 +1,4 @@
 import { Component, NO_ERRORS_SCHEMA, computed, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { NativeScriptCommonModule } from '@nativescript/angular';
 import { Dialogs, Utils } from '@nativescript/core';
 import { environment } from '../../environments/environment';
@@ -40,48 +39,6 @@ export class DashboardTabComponent {
 export class BookingsTabComponent {
   private readonly sessionStore = inject(AuthSessionStore);
   protected readonly isMentor = computed(() => this.sessionStore.session()?.user.role?.toLowerCase() === 'mentor');
-}
-
-/** Tabs whose screens come in later phases: title + link to the same page on the website. */
-@Component({
-  selector: 'gk-coming-soon-tab',
-  imports: [NativeScriptCommonModule, IconComponent],
-  schemas: [NO_ERRORS_SCHEMA],
-  template: `
-    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" verticalAlignment="center" class="px-8">
-      <GridLayout width="64" height="64" class="icon-tile" horizontalAlignment="center">
-        <gk-icon [name]="data.icon" color="#F97316" [size]="32"></gk-icon>
-      </GridLayout>
-      <Label [text]="data.title" class="mt-5 text-2xl font-bold text-gray-900 text-center"></Label>
-      <Label text="This section is coming to the app soon." class="mt-2 text-sm text-gray-600 text-center" textWrap="true"></Label>
-      <Button text="Open on the website" class="open-button mt-6" (tap)="open()"></Button>
-    </StackLayout>
-  `,
-  styles: [
-    `
-      .icon-tile {
-        border-radius: 20;
-        background-color: #fff7ed;
-      }
-      .open-button {
-        border-radius: 999;
-        padding: 10 24;
-        background-color: #f97316;
-        color: #ffffff;
-        font-size: 15;
-        font-family: 'Inter-SemiBold', 'Inter';
-        font-weight: 600;
-      }
-    `,
-  ],
-})
-export class ComingSoonTabComponent {
-  protected readonly screen = inject(ScreenService);
-  protected readonly data = inject(ActivatedRoute).snapshot.data as { title: string; icon: string; webPath: string };
-
-  protected open(): void {
-    Utils.openUrl(`${environment.webAppUrl}/${this.data.webPath}`);
-  }
 }
 
 /**

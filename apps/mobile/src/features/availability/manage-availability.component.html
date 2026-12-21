@@ -1,0 +1,149 @@
+<PullToRefresh (refresh)="onRefresh($event)" indicatorColor="#F97316">
+  <ScrollView>
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-5">
+      <!-- Header -->
+      <Label text="Manage Availability" class="text-2xl font-bold text-brand" textWrap="true"></Label>
+      <Label text="Set recurring hours and date-specific availability for mentees." class="mt-1 text-sm text-gray-600" textWrap="true"></Label>
+      <Button text="+ Add Availability" class="add-button mt-4" horizontalAlignment="left" (tap)="onAdd()"></Button>
+
+      @if (loading()) {
+        <ActivityIndicator busy="true" color="#F97316" width="40" height="40" class="my-20"></ActivityIndicator>
+      } @else if (loadError()) {
+        <!-- Improvement over web (silently empty) -->
+        <StackLayout class="error-box mt-5">
+          <GridLayout columns="auto, *" rows="auto">
+            <gk-icon col="0" name="alert-circle" color="#B91C1C" [size]="18" verticalAlignment="top"></gk-icon>
+            <Label col="1" [text]="loadError()" class="text-sm text-red-700 ml-2" textWrap="true"></Label>
+          </GridLayout>
+          <Button text="Try again" class="retry mt-3" horizontalAlignment="left" (tap)="load()"></Button>
+        </StackLayout>
+      } @else {
+        <StackLayout class="card bg-white mt-5">
+          <!-- Card header -->
+          <Label text="Availability for Selected Week" class="text-lg font-bold text-gray-900" textWrap="true"></Label>
+          <Label class="mt-1 text-sm text-gray-500" textWrap="true">
+            <FormattedString>
+              <Span text="Recurring schedule · "></Span>
+              <Span [text]="timezone()" class="font-semibold" color="#111827"></Span>
+            </FormattedString>
+          </Label>
+
+          <!-- Schedule filter -->
+          <Label text="SCHEDULE" class="caption mt-4"></Label>
+          <StackLayout orientation="horizontal" class="mt-1">
+            <Label text="All" class="filter" [class.filter-on]="filter() === 'all'" (tap)="filter.set('all')"></Label>
+            <Label text="Recurring" class="filter" [class.filter-on]="filter() === 'recurring'" (tap)="filter.set('recurring')"></Label>
+            <Label text="Date-specific" class="filter" [class.filter-on]="filter() === 'date-specific'" (tap)="filter.set('date-specific')"></Label>
+          </StackLayout>
+
+          <!-- Week selector -->
+          <GridLayout columns="auto, *, auto" rows="44" class="week mt-3">
+            <GridLayout col="0" width="40" height="40" accessibilityLabel="Previous week" (tap)="moveWeek(-1)">
+              <gk-icon name="chevron-left" color="#374151" [size]="18"></gk-icon>
+            </GridLayout>
+            <GridLayout col="1" columns="auto, auto" rows="auto" horizontalAlignment="center" verticalAlignment="center" accessibilityLabel="Go to this week" (tap)="thisWeek()">
+              <gk-icon col="0" name="calendar-days" color="#F97316" [size]="16" verticalAlignment="center"></gk-icon>
+              <Label col="1" [text]="weekLabel()" class="text-sm font-semibold text-gray-800 ml-2" verticalAlignment="center"></Label>
+            </GridLayout>
+            <GridLayout col="2" width="40" height="40" accessibilityLabel="Next week" (tap)="moveWeek(1)">
+              <gk-icon name="chevron-right" color="#374151" [size]="18"></gk-icon>
+            </GridLayout>
+          </GridLayout>
+
+          <!-- Days -->
+          @for (d of visibleDays(); track d.day) {
+            <StackLayout class="day">
+              <GridLayout columns="auto, *, auto" rows="auto" (tap)="toggle(d)">
+                <StackLayout col="0" width="20" verticalAlignment="top" class="mt-1">
+                  @if (d.frames.length) {
+                    <gk-icon [name]="expanded()[d.day] ? 'chevron-down' : 'chevron-right'" color="#6B7280" [size]="14"></gk-icon>
+                  }
+                </StackLayout>
+                <StackLayout col="1" class="ml-1">
+                  <Label [text]="titleCase(d.day)" class="text-base font-semibold text-gray-900"></Label>
+                  <Label [text]="d.dateLabel" class="text-xs text-gray-500"></Label>
+                  @if (badge(d.source); as b) {
+                    <StackLayout orientation="horizontal" class="mt-1">
+                      <Label [text]="b.label" class="badge" [backgroundColor]="b.bg" [color]="b.fg"></Label>
+                      @if (d.override) {
+                        <Label [text]="d.override.timezone" class="text-xs text-gray-400 ml-2" verticalAlignment="center"></Label>
+                      }
+                    </StackLayout>
+                  }
+                </StackLayout>
+                <StackLayout col="2" orientation="horizontal" verticalAlignment="top">
+                  @if (d.override) {
+                    <GridLayout width="36" height="36" accessibilityLabel="Edit this schedule exception" (tap)="onEditDay(d)">
+                      <gk-icon name="pencil-square" color="#2563EB" [size]="18"></gk-icon>
+                    </GridLayout>
+                    <GridLayout
+                      width="36"
+                      height="36"
+                      [opacity]="d.override.type === 'temporary' && d.hasBookings ? 0.4 : 1"
+                      [accessibilityLabel]="d.override.type === 'temporary' ? (d.hasBookings ? 'This date has an active booking' : 'Make this date unavailable') : 'Delete this schedule exception'"
+                      (tap)="onDeleteDay(d)"
+                    >
+                      <gk-icon name="trash" color="#EF4444" [size]="18"></gk-icon>
+                    </GridLayout>
+                  } @else if (d.frames.length) {
+                    <GridLayout width="36" height="36" accessibilityLabel="Edit availability" (tap)="onEditDay(d)">
+                      <gk-icon name="pencil-square" color="#2563EB" [size]="18"></gk-icon>
+                    </GridLayout>
+                    <GridLayout width="36" height="36" accessibilityLabel="Delete availability" (tap)="onDeleteDay(d)">
+                      <gk-icon name="trash" color="#EF4444" [size]="18"></gk-icon>
+                    </GridLayout>
+                  } @else {
+                    <Label text="No actions" class="text-xs text-gray-400" verticalAlignment="center"></Label>
+                  }
+                </StackLayout>
+              </GridLayout>
+
+              <!-- Counts (web SLOTS / AVAILABLE / BOOKINGS columns) -->
+              <GridLayout columns="*, *, 2*" rows="auto, auto" class="counts mt-2">
+                <Label row="0" col="0" text="SLOTS" class="caption"></Label>
+                <Label row="0" col="1" text="AVAILABLE" class="caption"></Label>
+                <Label row="0" col="2" text="BOOKINGS" class="caption"></Label>
+                <Label row="1" col="0" [text]="'' + d.frames.length" class="count" [class.count-zero]="!d.frames.length"></Label>
+                <Label row="1" col="1" [text]="'' + d.available" class="count" [class.count-zero]="!d.available"></Label>
+                <Label row="1" col="2" [text]="d.bookingsLabel" class="count" [class.count-zero]="!d.hasBookings"></Label>
+              </GridLayout>
+
+              @if (expanded()[d.day] && d.frames.length) {
+                <StackLayout class="frames mt-2">
+                  @for (f of d.frames; track f.index) {
+                    <GridLayout columns="*, auto, auto" rows="auto, auto" class="frame-row">
+                      <Label row="0" col="0" [text]="formatTimeRange(f.frame)" class="text-sm font-medium text-gray-800"></Label>
+                      <StackLayout row="1" col="0" orientation="horizontal" class="mt-1">
+                        <Label
+                          [text]="f.status"
+                          class="status"
+                          [class.status-available]="f.status === 'Available'"
+                          [class.status-pending]="f.status === 'Pending'"
+                          [class.status-approved]="f.status === 'Approved'"
+                        ></Label>
+                      </StackLayout>
+                      <GridLayout row="0" rowSpan="2" col="1" width="36" height="36" verticalAlignment="center"
+                        [accessibilityLabel]="d.override?.type === 'temporary' ? 'Edit this schedule exception' : 'Edit this time frame'"
+                        (tap)="onEditFrame(d, f)">
+                        <gk-icon name="pencil-square" color="#2563EB" [size]="16"></gk-icon>
+                      </GridLayout>
+                      <GridLayout row="0" rowSpan="2" col="2" width="36" height="36" verticalAlignment="center"
+                        [opacity]="d.override?.type === 'temporary' && f.booking ? 0.4 : 1"
+                        [accessibilityLabel]="d.override?.type === 'temporary' ? (f.booking ? 'This time has an active booking' : 'Remove this time from this date') : 'Delete this time frame'"
+                        (tap)="onDeleteFrame(d, f)">
+                        <gk-icon name="trash" color="#EF4444" [size]="16"></gk-icon>
+                      </GridLayout>
+                    </GridLayout>
+                  }
+                </StackLayout>
+              }
+            </StackLayout>
+          }
+          @if (!visibleDays().length) {
+            <Label text="No schedules match this filter for the selected week." class="text-sm text-gray-500 text-center py-8" textWrap="true"></Label>
+          }
+        </StackLayout>
+      }
+    </StackLayout>
+  </ScrollView>
+</PullToRefresh>

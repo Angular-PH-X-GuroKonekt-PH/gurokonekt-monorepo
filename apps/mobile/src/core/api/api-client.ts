@@ -32,6 +32,10 @@ export const API_ENDPOINTS = {
     activationRequest: (userId: string) => `/user/${userId}/activation-request`,
     activate: (userId: string) => `/user/${userId}/activate`,
     availabilitySlots: (userId: string) => `/user/${userId}/availability/slots`,
+    availability: (userId: string) => `/user/${userId}/availability`,
+    availabilitySlot: (userId: string) => `/user/${userId}/availability/slot`,
+    availabilityOverride: (userId: string, overrideId?: string) =>
+      `/user/${userId}/availability/override${overrideId ? `/${overrideId}` : ''}`,
   },
   booking: {
     forUser: (userId: string) => `/booking/user/${userId}`,
@@ -87,8 +91,11 @@ export class ApiClient {
     return this.request<T>('GET', path, {}, undefined, options);
   }
 
-  delete<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    return this.request<T>('DELETE', path, {}, undefined, options);
+  /** DELETE, optionally with a JSON body (e.g. DELETE /user/:id/availability/slot). */
+  delete<T>(path: string, options: RequestOptions = {}, body?: unknown): Promise<T> {
+    return body === undefined
+      ? this.request<T>('DELETE', path, {}, undefined, options)
+      : this.json<T>('DELETE', path, body, options);
   }
 
   postJson<T>(path: string, body: unknown, options: RequestOptions = {}): Promise<T> {

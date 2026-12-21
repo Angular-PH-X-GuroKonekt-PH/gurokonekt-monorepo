@@ -7,7 +7,6 @@ import { AuthSessionStore } from '../../core/auth/auth-session';
 import { BookingService } from '../../core/booking/booking.service';
 import { ScreenService } from '../../core/layout/screen.service';
 import { ProfileService } from '../../core/profile/profile.service';
-import { IconComponent } from '../../shared/ui/icon.component';
 import { BookingActionsService } from './booking-actions.service';
 import { BookingCardComponent } from './booking-card.component';
 import { BookingListStore, PAGE_SIZE } from './booking-list.store';
@@ -36,7 +35,7 @@ const COPY = {
  */
 @Component({
   selector: 'gk-bookings-page',
-  imports: [NativeScriptCommonModule, IconComponent, BookingCardComponent],
+  imports: [NativeScriptCommonModule, BookingCardComponent],
   schemas: [NO_ERRORS_SCHEMA],
   templateUrl: './bookings-page.component.html',
   styleUrls: ['./bookings-page.component.css'],
