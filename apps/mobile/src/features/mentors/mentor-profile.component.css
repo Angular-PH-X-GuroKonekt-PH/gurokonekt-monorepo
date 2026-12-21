@@ -1,0 +1,180 @@
+.topbar {
+  padding: 8 12;
+  border-bottom-width: 1;
+  border-bottom-color: #f3f4f6;
+}
+.retry {
+  border-radius: 999;
+  padding: 10 24;
+  background-color: #f97316;
+  color: #ffffff;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.hero {
+  border-radius: 28;
+  padding: 20;
+  background: linear-gradient(to bottom right, #020617, #172554, #312e81);
+}
+.hero-avatar {
+  border-radius: 40;
+  border-width: 3;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hero-name {
+  color: #ffffff;
+  font-size: 22;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+}
+.hero-meta {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13;
+}
+.hero-note {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11;
+}
+.message-button {
+  border-radius: 999;
+  padding: 6 18;
+  min-height: 36;
+  background-color: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12;
+  letter-spacing: 0.08;
+}
+.tabs {
+  border-radius: 999;
+  background-color: #ffffff;
+  border-width: 1;
+  border-color: #e5e7eb;
+  padding: 4;
+}
+.tab {
+  text-align: center;
+  padding: 8;
+  border-radius: 999;
+  font-size: 14;
+  color: #6b7280;
+}
+.tab-active {
+  background-color: #fff7ed;
+  color: #c2410c;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.stat {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #e2e8f0;
+  padding: 14;
+}
+.stat-value {
+  font-size: 18;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #172554;
+}
+.stat-label {
+  font-size: 10;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.08;
+}
+.card {
+  border-radius: 20;
+  border-width: 1;
+  border-color: #e2e8f0;
+  padding: 18;
+}
+.section-title {
+  font-size: 16;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #172554;
+}
+.badge-row {
+  margin-top: 14;
+}
+.chip {
+  border-radius: 999;
+  font-size: 12;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  padding: 4 10;
+  margin: 0 6 6 0;
+}
+.count-pill {
+  border-radius: 999;
+  background-color: #eff6ff;
+  color: #1e3a8a;
+  font-size: 12;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  padding: 2 9;
+}
+.big-rating {
+  font-size: 40;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #172554;
+}
+.bar-track {
+  height: 6;
+  border-radius: 3;
+  background-color: #f1f5f9;
+  margin: 0 8;
+}
+.bar-fill {
+  border-radius: 3;
+  background-color: #f97316;
+}
+.reviewer-avatar {
+  border-radius: 20;
+}
+.reviewer-initials {
+  width: 40;
+  height: 40;
+  border-radius: 20;
+  background-color: #eff6ff;
+  color: #1e3a8a;
+  text-align: center;
+  vertical-align: middle;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.italic {
+  font-style: italic;
+}
+.day-card {
+  border-radius: 14;
+  background-color: #f8fafc;
+  padding: 12;
+}
+.time-chip {
+  border-radius: 999;
+  background-color: #ffffff;
+  border-width: 1;
+  border-color: #e2e8f0;
+  color: #334155;
+  font-size: 12;
+  padding: 4 10;
+  margin: 0 6 6 0;
+}
+.footer {
+  border-top-width: 1;
+  border-top-color: #e5e7eb;
+}
+.book-button {
+  border-radius: 25;
+  padding: 0 20;
+  background-color: #f97316;
+}
+.book-text {
+  color: #ffffff;
+  font-size: 16;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}

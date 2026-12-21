@@ -1,0 +1,151 @@
+/* Web: rounded-3xl border border-slate-200/80 bg-white shadow */
+.section-card {
+  border-radius: 24;
+  border-width: 1;
+  border-color: #e2e8f0;
+  box-shadow: 0 8 20 rgba(15, 23, 42, 0.06);
+}
+.section-header {
+  padding: 20;
+  border-bottom-width: 1;
+  border-bottom-color: #f1f5f9;
+}
+.section-body {
+  padding: 20;
+}
+.count-pill {
+  border-radius: 999;
+  background-color: #fff7ed;
+  color: #c2410c;
+  font-size: 12;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  padding: 4 10;
+}
+.tracking {
+  letter-spacing: 0.08;
+}
+.progress-track {
+  height: 8;
+  border-radius: 4;
+  background-color: #f1f5f9;
+}
+.progress-track-white {
+  background-color: #ffffff;
+}
+.progress-fill-emerald {
+  border-radius: 4;
+  background: linear-gradient(to right, #34d399, #10b981);
+}
+.progress-fill-solid {
+  border-radius: 4;
+  background-color: #10b981;
+}
+.skeleton-card {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #f1f5f9;
+  padding: 16;
+}
+.skeleton-block {
+  border-radius: 16;
+  background-color: #f1f5f9;
+}
+.skeleton-bar {
+  border-radius: 4;
+  background-color: #f1f5f9;
+}
+.error-box {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  padding: 16;
+}
+.retry-button {
+  border-radius: 999;
+  border-width: 1;
+  border-color: #fecaca;
+  background-color: #ffffff;
+  color: #b91c1c;
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  padding: 8 16;
+}
+.badge-card {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #e2e8f0;
+  background-color: #ffffff;
+  padding: 16;
+  margin-bottom: 12;
+}
+.badge-card-featured {
+  border-color: #fed7aa;
+  background: linear-gradient(to bottom right, #fff7ed, #ffffff, #fffbeb);
+}
+.badge-card-featured-border {
+  border-color: #fed7aa;
+}
+.badge-card-progress {
+  background-color: #f8fafc;
+}
+.chip {
+  border-radius: 999;
+  font-size: 12;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  padding: 2 10;
+  margin: 0 6 4 0;
+}
+.feature-button {
+  border-radius: 999;
+  padding: 8 16;
+}
+.feature-on {
+  background-color: #ffedd5;
+}
+.feature-off {
+  background-color: #f97316;
+}
+.feature-text {
+  color: #ffffff;
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.feature-text-on {
+  color: #9a3412;
+}
+.empty-note {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #e2e8f0;
+  border-style: dashed;
+  background-color: #f8fafc;
+  padding: 32 16;
+}
+.empty-icon {
+  border-radius: 16;
+  background-color: #fff7ed;
+}
+
+/* Settings → Achievements (web embedded mode): no outer card, larger title, tighter padding. */
+.embedded {
+  border-width: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.embedded-header {
+  padding: 0 0 16 0;
+}
+.embedded-body {
+  padding: 16 0 0 0;
+}
+.embedded-title {
+  font-size: 22;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #0f172a;
+}

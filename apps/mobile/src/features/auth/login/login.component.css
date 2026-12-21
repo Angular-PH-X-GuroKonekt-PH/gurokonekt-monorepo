@@ -1,0 +1,24 @@
+/* Web card: rounded-2xl border-2 border-gray-100 p-5 shadow-xl → sm:rounded-3xl sm:p-8 */
+.login-card {
+  border-radius: 16;
+  padding: 20;
+  box-shadow: 0 12 24 rgba(0, 0, 0, 0.08);
+}
+.login-card-tablet {
+  border-radius: 24;
+  padding: 32;
+}
+
+/* Web: rounded-xl border border-red-200 bg-red-50 px-4 py-3 */
+.error-banner {
+  border-radius: 12;
+  border-width: 1;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  padding: 12 16;
+}
+
+/* Keeps the gradient while the request runs (a disabled Button turns grey). */
+.btn-busy {
+  min-height: 44;
+}

@@ -1,0 +1,123 @@
+/* Web card: rounded-2xl border-2 border-gray-100 p-5 shadow-xl → sm:rounded-3xl sm:p-10 */
+.form-card {
+  border-radius: 16;
+  padding: 20;
+  box-shadow: 0 12 24 rgba(0, 0, 0, 0.08);
+}
+.form-card-tablet {
+  border-radius: 24;
+  padding: 40;
+}
+
+/* Pinned header: separates it from the fields scrolling underneath. */
+.pinned-header {
+  border-bottom-width: 1;
+  border-bottom-color: #e5e7eb;
+}
+
+.step-footer {
+  box-shadow: 0 -2 8 rgba(0, 0, 0, 0.04);
+}
+
+.chip {
+  padding: 8 14;
+  border-radius: 999;
+  border-width: 2;
+  border-color: #e5e7eb;
+  background-color: #ffffff;
+}
+.chip-selected {
+  border-color: #fdba74;
+  background-color: #fff7ed;
+}
+
+.tag {
+  padding: 4 12;
+  border-radius: 999;
+  background-color: #ffedd5;
+  color: #9a3412;
+}
+
+.btn-add {
+  border-radius: 12;
+  padding: 0 16;
+  background-color: #f97316;
+  color: #ffffff;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  font-size: 14;
+}
+.btn-add[isEnabled='false'] {
+  background-color: #d1d5db;
+}
+
+.dropzone {
+  padding: 24 16;
+  border-radius: 16;
+  border-width: 2;
+  border-color: #d1d5db;
+  /* NativeScript has no dashed borders; a solid light border keeps the drop-zone look. */
+}
+.dropzone-error {
+  border-color: #ef4444;
+}
+
+.btn-browse {
+  border-radius: 8;
+  padding: 10 24;
+  background-color: #f97316;
+  color: #ffffff;
+  font-family: 'Inter-Medium', 'Inter';
+  font-weight: 500;
+  font-size: 14;
+}
+.btn-browse:highlighted {
+  background-color: #ea580c;
+}
+
+.alert-error {
+  padding: 12;
+  border-radius: 8;
+  border-width: 1;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.file-row {
+  padding: 12 16;
+  border-radius: 8;
+  border-width: 1;
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+.summary-card {
+  padding: 20;
+  border-radius: 12;
+  border-width: 1;
+  border-color: #e5e7eb;
+  background-color: #f9fafb;
+}
+
+.terms-panel {
+  padding: 20;
+  border-radius: 12;
+  border-width: 2;
+  border-color: #fed7aa;
+  background-color: #fff7ed;
+}
+
+.checkbox {
+  width: 22;
+  height: 22;
+  border-radius: 6;
+  border-width: 2;
+  border-color: #d1d5db;
+  background-color: #ffffff;
+  padding-top: 1;
+}
+.checkbox-checked {
+  border-color: #f97316;
+  background-color: #f97316;
+}

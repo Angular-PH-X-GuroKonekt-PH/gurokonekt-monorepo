@@ -1,0 +1,100 @@
+/* Shared dashboard surfaces (web: rounded-3xl border-slate-200/80 bg-white shadow) */
+.widget {
+  border-radius: 24;
+  border-width: 1;
+  border-color: #e2e8f0;
+  box-shadow: 0 8 20 rgba(15, 23, 42, 0.06);
+}
+.widget-header {
+  padding: 20;
+  border-bottom-width: 1;
+  border-bottom-color: #f1f5f9;
+}
+.count {
+  border-radius: 999;
+  background-color: #eff6ff;
+  color: #1e3a8a;
+  font-size: 12;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  padding: 4 10;
+}
+.row {
+  padding: 16 0;
+}
+.row-divider {
+  border-bottom-width: 1;
+  border-bottom-color: #f1f5f9;
+}
+.avatar {
+  border-radius: 22;
+  border-width: 1;
+  border-color: #e2e8f0;
+}
+.skeleton-circle {
+  border-radius: 22;
+  background-color: #e2e8f0;
+}
+.skeleton-bar {
+  border-radius: 4;
+  background-color: #e2e8f0;
+}
+.skeleton-bar-light,
+.skeleton-pill {
+  border-radius: 999;
+  background-color: #f1f5f9;
+}
+.empty-icon {
+  border-radius: 16;
+  background-color: #fff7ed;
+}
+
+/* Recommended mentor card */
+.mentor-card {
+  border-radius: 24;
+  border-width: 1;
+  border-color: #e2e8f0;
+  padding: 20;
+  box-shadow: 0 10 28 rgba(15, 23, 42, 0.05);
+}
+.mentor-avatar {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #e2e8f0;
+}
+.skill-chip {
+  border-radius: 999;
+  background-color: #eff6ff;
+  color: #1e3a8a;
+  font-size: 12;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  padding: 4 10;
+  margin: 0 8 8 0;
+}
+.skill-chip-empty {
+  border-radius: 999;
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 12;
+  padding: 4 10;
+}
+.facts {
+  padding-top: 16;
+  border-top-width: 1;
+  border-top-color: #f1f5f9;
+}
+.fact-label {
+  font-size: 10;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.08;
+}
+.fact-value {
+  margin-top: 4;
+  font-size: 12;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #172554;
+}

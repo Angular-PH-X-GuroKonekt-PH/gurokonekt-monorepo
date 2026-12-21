@@ -1,0 +1,93 @@
+.hero {
+  padding: 24 0 20 0;
+  background: linear-gradient(to bottom right, #020617, #172554, #312e81);
+}
+.hero-title {
+  color: #ffffff;
+  font-size: 28;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+}
+.search-box {
+  border-radius: 12;
+  background-color: #ffffff;
+  padding: 0 10;
+  height: 48;
+}
+.search-input {
+  font-size: 14;
+  color: #111827;
+  background-color: transparent;
+  border-width: 0;
+  padding: 0 8;
+}
+.search-button {
+  border-radius: 12;
+  background-color: #f97316;
+}
+.filter-button {
+  border-radius: 999;
+  padding: 6 14;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.filter-text {
+  color: #ffffff;
+  font-size: 13;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.filter-count {
+  border-radius: 999;
+  background-color: #f97316;
+  color: #ffffff;
+  font-size: 11;
+  padding: 1 7;
+}
+.active-chip {
+  border-radius: 999;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #c2410c;
+  font-size: 12;
+  padding: 5 10;
+  margin: 0 6 6 0;
+}
+.divider {
+  background-color: #e2e8f0;
+}
+.skeleton-card {
+  border-radius: 24;
+  border-width: 1;
+  border-color: #f1f5f9;
+  padding: 18;
+  margin-bottom: 14;
+}
+.skeleton {
+  border-radius: 8;
+  background-color: #f1f5f9;
+}
+.skeleton-orange {
+  border-radius: 12;
+  background-color: #ffedd5;
+}
+.error-card,
+.error-box {
+  border-radius: 12;
+  border-width: 1;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  padding: 14;
+  color: #b91c1c;
+  font-size: 14;
+}
+.empty-card {
+  border-radius: 24;
+  border-width: 1;
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+  padding: 32 20;
+}
+.empty-icon {
+  border-radius: 16;
+  background-color: #fff7ed;
+}

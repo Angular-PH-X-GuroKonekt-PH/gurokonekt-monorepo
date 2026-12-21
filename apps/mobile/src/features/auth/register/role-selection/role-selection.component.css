@@ -1,0 +1,71 @@
+.eyebrow {
+  letter-spacing: 0.15;
+}
+
+.role-card {
+  border-radius: 24;
+  border-color: #f3f4f6;
+  box-shadow: 0 6 16 rgba(0, 0, 0, 0.08);
+}
+.role-card-mentee.selected {
+  border-color: #f97316;
+  background: linear-gradient(to bottom right, #ffffff, #fff7ed);
+}
+.role-card-mentor.selected {
+  border-color: #2563eb;
+  background: linear-gradient(to bottom right, #ffffff, #eff6ff);
+}
+
+.badge {
+  padding: 8 16;
+  border-radius: 999;
+  letter-spacing: 0.1;
+}
+.badge-mentee {
+  background-color: #ffedd5;
+  color: #c2410c;
+}
+.badge-mentor {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.check {
+  width: 20;
+  height: 20;
+  border-radius: 10;
+  padding-top: 2;
+}
+
+.pill {
+  padding: 8 18;
+  border-radius: 999;
+}
+.pill-mentee {
+  background-color: #ffedd5;
+  color: #c2410c;
+}
+.pill-mentor {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+.pill-mentee.pill-selected {
+  background-color: #ea580c;
+  color: #ffffff;
+}
+.pill-mentor.pill-selected {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+/* Phone-only compact variants (tablet keeps the web-sized spacing).
+   Kept last so they win over .role-card / .badge / .pill at equal specificity. */
+.role-card-compact {
+  border-radius: 20;
+}
+.badge-compact {
+  padding: 5 12;
+}
+.pill-compact {
+  padding: 6 14;
+}

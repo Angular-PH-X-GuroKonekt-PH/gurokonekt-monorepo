@@ -13,6 +13,7 @@ platforms/
 !jest.config.js
 *.css
 !src/app.css
+!src/**/*.css
 
 # Logs
 logs

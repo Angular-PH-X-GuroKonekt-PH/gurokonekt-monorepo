@@ -1,0 +1,15 @@
+/* Web: bg-white rounded-3xl shadow-xl border-2 border-gray-100 p-8 sm:p-12 */
+.setup-card {
+  border-radius: 24;
+  border-width: 2;
+  border-color: #f3f4f6;
+  padding: 24 20;
+  box-shadow: 0 12 24 rgba(0, 0, 0, 0.08);
+}
+.setup-card-tablet {
+  padding: 48;
+}
+.setup-footer {
+  border-top-width: 1;
+  border-top-color: #e5e7eb;
+}

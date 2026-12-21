@@ -1,0 +1,130 @@
+.topbar {
+  padding: 8 12;
+  border-bottom-width: 1;
+  border-bottom-color: #f3f4f6;
+}
+.retry {
+  border-radius: 999;
+  padding: 10 24;
+  background-color: #f97316;
+  color: #ffffff;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.mentor-card {
+  border-radius: 24;
+  padding: 16;
+  background: linear-gradient(to bottom right, #020617, #172554, #312e81);
+}
+.mentor-title {
+  color: rgba(255, 255, 255, 0.75);
+}
+.avatar {
+  border-radius: 28;
+  border-width: 2;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.card {
+  border-radius: 20;
+  border-width: 1;
+  border-color: #e2e8f0;
+  padding: 16;
+}
+.section-title {
+  font-size: 16;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #172554;
+}
+.dot-selected {
+  border-radius: 5;
+  background-color: #172554;
+}
+.dot-available {
+  border-radius: 5;
+  border-width: 1.5;
+  border-color: #fb923c;
+}
+.empty-box {
+  border-radius: 14;
+  border-width: 1;
+  border-style: dashed;
+  border-color: #cbd5e1;
+  padding: 20;
+  text-align: center;
+  font-size: 14;
+  color: #64748b;
+}
+.slot {
+  border-radius: 14;
+  border-width: 1;
+  border-color: #e2e8f0;
+  background-color: #ffffff;
+  padding: 10 12;
+  margin-bottom: 10;
+}
+.slot-state {
+  font-size: 11;
+  color: #64748b;
+}
+.slot-label {
+  margin-top: 2;
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #172554;
+}
+.slot-booked {
+  background-color: #f1f5f9;
+}
+.slot-booked .slot-state,
+.slot-booked .slot-label {
+  color: #94a3b8;
+}
+.slot-selected {
+  background-color: #6b7280;
+  border-color: #6b7280;
+}
+.slot-selected .slot-state,
+.slot-selected .slot-label {
+  color: #ffffff;
+}
+.notes {
+  height: 110;
+  border-radius: 10;
+  border-width: 1;
+  border-color: #d1d5db;
+  padding: 8 12;
+  font-size: 14;
+}
+.error-box {
+  border-radius: 12;
+  border-width: 1;
+  border-color: #fecdd3;
+  background-color: #fff1f2;
+  padding: 12;
+  font-size: 14;
+  color: #be123c;
+}
+.footer {
+  border-top-width: 1;
+  border-top-color: #e5e7eb;
+}
+.eyebrow {
+  font-size: 10;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.08;
+}
+.confirm {
+  border-radius: 25;
+  padding: 0 20;
+  background-color: #f97316;
+}
+.confirm-text {
+  color: #ffffff;
+  font-size: 16;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
