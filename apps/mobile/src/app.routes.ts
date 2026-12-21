@@ -5,6 +5,9 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { RegistrationConfirmationComponent } from './features/auth/register/confirmation/registration-confirmation.component';
 import { RegistrationFormComponent } from './features/auth/register/registration-form/registration-form.component';
 import { RoleSelectionComponent } from './features/auth/register/role-selection/role-selection.component';
+import { BookSessionComponent } from './features/mentors/book-session.component';
+import { FindMentorsComponent } from './features/mentors/find-mentors.component';
+import { MentorProfileComponent } from './features/mentors/mentor-profile.component';
 import { MenteeSetupComponent } from './features/profile-setup/mentee-setup.component';
 import { MentorSetupComponent } from './features/profile-setup/mentor-setup.component';
 import { SecuritySetupComponent } from './features/security-setup/security-setup.component';
@@ -48,12 +51,16 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: DashboardTabComponent },
-      comingSoon('find-mentors', 'Find Mentors', 'users', 'find-mentors'),
+      { path: 'find-mentors', component: FindMentorsComponent },
       { path: 'bookings', component: BookingsTabComponent },
       comingSoon('availability', 'Availability', 'calendar-days', 'manage-availability'),
       { path: 'profile', component: ProfileTabComponent },
     ],
   },
+
+  // Mentee: mentor profile and booking, pushed over the tabs (web mentor-profile/:id, book-session/:id)
+  { path: 'mentor/:mentorId', component: MentorProfileComponent, canActivate: [signedInGuard] },
+  { path: 'mentor/:mentorId/book', component: BookSessionComponent, canActivate: [signedInGuard] },
 
   { path: '**', redirectTo: '' },
 ];

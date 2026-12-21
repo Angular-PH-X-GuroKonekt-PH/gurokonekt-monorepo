@@ -27,3 +27,11 @@ export const dateKeyInTimezone = (value: Date | string, timezone: string) => for
 
 /** Web formatTimeInputInTimezone: "14:30" (24-hour). */
 export const timeInputInTimezone = (value: Date | string, timezone: string) => formatInTimezone(value, 'HH:mm', timezone);
+
+/** Native implementations for the pure helpers in features/mentors/mentor-time.util.ts. */
+export const nativeZoneOps = {
+  format: (value: Date, pattern: Parameters<typeof formatInTimezone>[1], timezone: string) => formatInTimezone(value, pattern, timezone),
+  toUtc: (dateKey: string, time: string, timezone: string) => localDateTimeToUtc(dateKey, time, timezone),
+  isValid: (timezone: string) => !!timezone && zoneOffsetMs(timezone, Date.now()) !== null,
+  now: () => new Date(),
+};

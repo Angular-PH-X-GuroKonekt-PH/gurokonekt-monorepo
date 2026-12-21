@@ -7,6 +7,7 @@ import { formatDate, formatTime } from '../../core/device/date-format';
 import { FALLBACK_AVATAR } from '../../core/profile/profile.service';
 import { IconComponent } from '../../shared/ui/icon.component';
 import { SessionBadgeComponent } from '../../shared/ui/session-badge.component';
+import { languageLabel } from '../mentors/mentor-display';
 
 /** Web greeting-card: dark gradient hero, "Find a Mentor" CTA (logo only on wide screens). */
 @Component({
@@ -210,7 +211,7 @@ export class BookingWidgetComponent {
           <Label row="0" col="0" text="EXPERIENCE" class="fact-label"></Label>
           <Label row="0" col="1" text="LANGUAGE" class="fact-label"></Label>
           <Label row="1" col="0" [text]="profile()?.yearsOfExperience ? profile()?.yearsOfExperience + '+ years' : 'Not listed'" class="fact-value"></Label>
-          <Label row="1" col="1" [text]="m.language || 'Not listed'" class="fact-value"></Label>
+          <Label row="1" col="1" [text]="languageLabel(m.language)" class="fact-value"></Label>
         </GridLayout>
 
         <GridLayout columns="auto, *, auto, auto" rows="auto" class="mt-4">
@@ -228,6 +229,7 @@ export class MentorRecommendedCardComponent {
   readonly mentor = input<MentorSearchItemInterface | null>(null);
   readonly open = output<MentorSearchItemInterface>();
   protected readonly fallbackAvatar = FALLBACK_AVATAR;
+  protected readonly languageLabel = languageLabel;
 
   protected readonly profile = computed<MentorProfileSearch | null>(() => this.mentor()?.mentorProfiles?.[0] ?? null);
 

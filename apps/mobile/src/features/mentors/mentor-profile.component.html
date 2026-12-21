@@ -1,0 +1,239 @@
+<GridLayout rows="auto, *, auto" class="bg-gray-50">
+  <!-- Top bar with back (pushed screen) -->
+  <GridLayout row="0" columns="auto, *" rows="auto" class="topbar bg-white">
+    <GridLayout col="0" width="40" height="40" accessibilityLabel="Back" (tap)="back()">
+      <gk-icon name="chevron-left" color="#374151" [size]="22"></gk-icon>
+    </GridLayout>
+    <Label col="1" text="Mentor Profile" class="text-lg font-semibold text-gray-900 ml-1" verticalAlignment="center"></Label>
+  </GridLayout>
+
+  @if (loading()) {
+    <ActivityIndicator row="1" busy="true" color="#F97316" width="48" height="48" verticalAlignment="center"></ActivityIndicator>
+  } @else if (!mentor()) {
+    <!-- Improvement over web (endless spinner) -->
+    <StackLayout row="1" verticalAlignment="center" horizontalAlignment="center" class="px-8">
+      <Label text="We couldn't load this mentor." class="text-base font-semibold text-gray-900 text-center" textWrap="true"></Label>
+      <Button text="Try again" class="retry mt-4" (tap)="load()"></Button>
+    </StackLayout>
+  } @else {
+    <ScrollView row="1">
+      <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-4">
+        <!-- Hero -->
+        <StackLayout class="hero">
+          <GridLayout columns="auto, *" rows="auto">
+            <Image col="0" [src]="avatar()" width="80" height="80" class="hero-avatar" stretch="aspectFill"></Image>
+            <StackLayout col="1" class="ml-4" verticalAlignment="center">
+              <Label [text]="fullName()" class="hero-name" textWrap="true"></Label>
+              <GridLayout columns="auto, *" rows="auto" class="mt-2">
+                <gk-icon col="0" name="briefcase" color="#FDBA74" [size]="16"></gk-icon>
+                <Label col="1" [text]="mentor()!.title || 'Verified Mentor'" class="hero-meta ml-2" textWrap="true"></Label>
+              </GridLayout>
+              @if (location()) {
+                <GridLayout columns="auto, *" rows="auto" class="mt-1">
+                  <gk-icon col="0" name="map-pin" color="#FDBA74" [size]="16"></gk-icon>
+                  <Label col="1" [text]="location()" class="hero-meta ml-2" textWrap="true"></Label>
+                </GridLayout>
+              }
+            </StackLayout>
+          </GridLayout>
+          <GridLayout columns="auto, *" rows="auto" class="mt-4">
+            @if (mentor()!.linkedInUrl) {
+              <Image col="0" src="~/assets/icons/linkedin.png" width="40" height="40" accessibilityLabel="View LinkedIn profile" (tap)="openLinkedIn()" class="mr-3"></Image>
+            }
+            <StackLayout col="1">
+              <Button text="MESSAGE" class="message-button" isEnabled="false" horizontalAlignment="left"></Button>
+              <Label text="Messaging will be available in future updates" class="hero-note mt-1"></Label>
+            </StackLayout>
+          </GridLayout>
+        </StackLayout>
+
+        <!-- Tabs -->
+        <GridLayout columns="*, *" rows="auto" class="tabs mt-4">
+          <Label col="0" text="Overview" class="tab" [class.tab-active]="tab() === 'overview'" (tap)="tab.set('overview')"></Label>
+          <Label col="1" text="Reviews" class="tab" [class.tab-active]="tab() === 'reviews'" (tap)="tab.set('reviews')"></Label>
+        </GridLayout>
+
+        @if (tab() === 'overview') {
+          <!-- Stats -->
+          <GridLayout columns="*, 10, *" rows="auto, 10, auto" class="mt-4">
+            @for (stat of [
+              { label: 'COMPLETED SESSIONS', value: '' + ratingCount(), icon: 'check-mark' },
+              { label: 'AVERAGE RATING', value: '' + (averageRating() || 0), icon: 'star' },
+              { label: 'EXPERIENCE', value: experienceLabel(), icon: 'academic-cap' },
+              { label: 'LANGUAGE', value: languageLabel(), icon: 'chat-bubble-left-right' }
+            ]; track stat.label; let i = $index) {
+              <StackLayout [row]="i < 2 ? 0 : 2" [col]="i % 2 === 0 ? 0 : 2" class="stat bg-white">
+                <gk-icon [name]="stat.icon" color="#F97316" [size]="20" horizontalAlignment="left"></gk-icon>
+                <Label [text]="stat.value" class="stat-value mt-2" textWrap="true"></Label>
+                <Label [text]="stat.label" class="stat-label mt-1"></Label>
+              </StackLayout>
+            }
+          </GridLayout>
+
+          <!-- Bio -->
+          <StackLayout class="card bg-white mt-4">
+            <Label [text]="mentor()!.bio || 'No mentor bio available yet.'" class="text-sm text-slate-600" textWrap="true"></Label>
+          </StackLayout>
+
+          <!-- Featured badges -->
+          @if (mentor()!.featuredBadges?.length) {
+            <StackLayout class="card bg-white mt-4">
+              <Label text="Featured badges" class="section-title"></Label>
+              @for (badge of mentor()!.featuredBadges; track badge.code) {
+                <GridLayout columns="auto, *" rows="auto" class="badge-row">
+                  <gk-badge-hex col="0" [code]="badge.code" [height]="56"></gk-badge-hex>
+                  <StackLayout col="1" class="ml-3">
+                    <Label [text]="badge.name" class="font-semibold text-blue-950" textWrap="true"></Label>
+                    <FlexboxLayout flexWrap="wrap" class="mt-1">
+                      <Label [text]="rarityLabel(badge.rarity)" class="chip" [ngClass]="rarityChipClass(badge.rarity)"></Label>
+                      @if (badge.category === Special) {
+                        <Label text="Special" class="chip bg-amber-50 text-amber-800"></Label>
+                      }
+                    </FlexboxLayout>
+                    <Label [text]="badge.description" class="text-sm text-slate-600 mt-1" textWrap="true"></Label>
+                    @if (badge.unlockedAt) {
+                      <Label [text]="unlockedLabel(badge.unlockedAt)" class="text-xs text-slate-500 mt-1"></Label>
+                    }
+                  </StackLayout>
+                </GridLayout>
+              }
+            </StackLayout>
+          }
+
+          <!-- Core Skills -->
+          <StackLayout class="card bg-white mt-4">
+            <GridLayout columns="auto, auto, *" rows="auto">
+              <gk-icon col="0" name="wrench-screwdriver" color="#F97316" [size]="18"></gk-icon>
+              <Label col="1" text="Core Skills" class="section-title ml-2" verticalAlignment="center"></Label>
+              <Label col="2" [text]="'' + skills().length" class="count-pill ml-2" horizontalAlignment="left" verticalAlignment="center"></Label>
+            </GridLayout>
+            <FlexboxLayout flexWrap="wrap" class="mt-3">
+              @for (skill of skills().slice(0, previewLimit); track skill) {
+                <Label [text]="skill" class="chip bg-slate-100 text-slate-700"></Label>
+              }
+              @if (skills().length > previewLimit) {
+                <Label [text]="'+' + (skills().length - previewLimit) + ' more'" class="chip bg-blue-50 text-blue-700"></Label>
+              }
+              @if (!skills().length) {
+                <Label text="No skills listed yet" class="chip bg-slate-50 text-slate-500"></Label>
+              }
+            </FlexboxLayout>
+          </StackLayout>
+
+          <!-- Expertise -->
+          <StackLayout class="card bg-white mt-4">
+            <GridLayout columns="auto, auto, *" rows="auto">
+              <gk-icon col="0" name="light-bulb" color="#F97316" [size]="18"></gk-icon>
+              <Label col="1" text="Expertise" class="section-title ml-2" verticalAlignment="center"></Label>
+              <Label col="2" [text]="'' + expertise().length" class="count-pill ml-2" horizontalAlignment="left" verticalAlignment="center"></Label>
+            </GridLayout>
+            <FlexboxLayout flexWrap="wrap" class="mt-3">
+              @for (item of expertise().slice(0, previewLimit); track item) {
+                <Label [text]="item" class="chip bg-slate-100 text-slate-700"></Label>
+              }
+              @if (expertise().length > previewLimit) {
+                <Label [text]="'+' + (expertise().length - previewLimit) + ' more'" class="chip bg-orange-50 text-orange-700"></Label>
+              }
+              @if (!expertise().length) {
+                <Label text="No expertise listed yet" class="chip bg-slate-50 text-slate-500"></Label>
+              }
+            </FlexboxLayout>
+          </StackLayout>
+        } @else {
+          <!-- Reviews summary -->
+          <StackLayout class="card bg-white mt-4">
+            <GridLayout columns="auto, *" rows="auto">
+              <StackLayout col="0" class="mr-5" verticalAlignment="center">
+                <Label [text]="formattedAverage()" class="big-rating text-center"></Label>
+                <StackLayout orientation="horizontal" horizontalAlignment="center">
+                  @for (n of [1, 2, 3, 4, 5]; track n) {
+                    <gk-icon name="star-filled" [color]="n <= filledStars() ? '#F97316' : '#CBD5E1'" [size]="14"></gk-icon>
+                  }
+                </StackLayout>
+                <Label [text]="'Based on ' + reviewCountLabel()" class="text-xs text-slate-500 mt-1 text-center"></Label>
+              </StackLayout>
+              <StackLayout col="1">
+                @for (row of breakdown(); track row.rating) {
+                  <GridLayout columns="16, *, 40" rows="auto" class="mb-1">
+                    <Label col="0" [text]="'' + row.rating" class="text-xs text-slate-500" verticalAlignment="center"></Label>
+                    <GridLayout col="1" [columns]="row.percentage + '*, ' + (100 - row.percentage) + '*'" class="bar-track" verticalAlignment="center">
+                      <StackLayout col="0" class="bar-fill"></StackLayout>
+                    </GridLayout>
+                    <Label col="2" [text]="row.percentage + '%'" class="text-xs text-slate-500 text-right" verticalAlignment="center"></Label>
+                  </GridLayout>
+                }
+              </StackLayout>
+            </GridLayout>
+          </StackLayout>
+
+          @for (review of reviews().data; track review.id) {
+            <StackLayout class="card bg-white mt-3">
+              <GridLayout columns="auto, *, auto" rows="auto">
+                @if (review.mentee?.avatarAttachments?.[0]?.publicUrl) {
+                  <Image col="0" [src]="review.mentee!.avatarAttachments![0].publicUrl" width="40" height="40" class="reviewer-avatar" stretch="aspectFill"></Image>
+                } @else {
+                  <Label col="0" [text]="reviewerInitials(review)" class="reviewer-initials"></Label>
+                }
+                <StackLayout col="1" class="ml-3" verticalAlignment="center">
+                  <Label [text]="reviewerName(review)" class="text-sm font-semibold text-gray-900"></Label>
+                  <Label text="COMPLETED SESSION" class="stat-label"></Label>
+                </StackLayout>
+                <StackLayout col="2" verticalAlignment="center">
+                  <StackLayout orientation="horizontal" horizontalAlignment="right">
+                    @for (n of stars(review.rating); track n) {
+                      <gk-icon name="star-filled" color="#F97316" [size]="12"></gk-icon>
+                    }
+                  </StackLayout>
+                  <Label [text]="reviewDate(review)" class="text-xs text-slate-400 text-right"></Label>
+                </StackLayout>
+              </GridLayout>
+              @if (review.comment) {
+                <Label [text]="'“' + review.comment + '”'" class="mt-3 text-sm text-slate-600 italic" textWrap="true"></Label>
+              }
+            </StackLayout>
+          }
+          @if (!reviews().data.length) {
+            <Label text="This mentor hasn’t received any reviews yet." class="card bg-white mt-3 text-sm text-slate-500 text-center" textWrap="true"></Label>
+          }
+        }
+
+        <!-- Availability -->
+        <StackLayout class="card bg-white mt-4">
+          <Label text="AVAILABILITY" class="stat-label"></Label>
+          <GridLayout columns="*, auto" rows="auto" class="mt-1">
+            <Label col="0" text="Recurring schedule" class="section-title" verticalAlignment="center"></Label>
+            <Label col="1" [text]="availability().length + ' days'" class="count-pill" verticalAlignment="center"></Label>
+          </GridLayout>
+          <Label text="Available weekly schedule. Select your exact date and time on the booking page." class="text-sm text-slate-500 mt-1" textWrap="true"></Label>
+          <Label [text]="'Times shown in ' + displayTimezone()" class="text-xs text-slate-400 mt-1"></Label>
+          @for (entry of availability(); track entry.day) {
+            <StackLayout class="day-card mt-3">
+              <GridLayout columns="auto, *" rows="auto">
+                <gk-icon col="0" name="calendar-plain" color="#F97316" [size]="16"></gk-icon>
+                <Label col="1" [text]="entry.day" class="text-sm font-semibold text-blue-950 ml-2" verticalAlignment="center"></Label>
+              </GridLayout>
+              <FlexboxLayout flexWrap="wrap" class="mt-2">
+                @for (chip of entry.chips; track $index) {
+                  <Label [text]="chip" class="time-chip"></Label>
+                }
+              </FlexboxLayout>
+            </StackLayout>
+          }
+          @if (!availability().length) {
+            <Label text="No available schedule yet." class="text-sm text-slate-500 mt-3"></Label>
+          }
+        </StackLayout>
+      </StackLayout>
+    </ScrollView>
+
+    <!-- Sticky CTA -->
+    <StackLayout row="2" class="footer bg-white">
+      <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 pt-3 pb-4">
+        <GridLayout columns="*, auto" rows="50" class="book-button" (tap)="bookSession()">
+          <Label col="0" colSpan="2" text="Book a session" class="book-text" horizontalAlignment="center" verticalAlignment="center"></Label>
+          <gk-icon col="1" name="chevron-right" color="#FFFFFF" [size]="18" verticalAlignment="center"></gk-icon>
+        </GridLayout>
+      </StackLayout>
+    </StackLayout>
+  }
+</GridLayout>

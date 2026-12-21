@@ -1,0 +1,134 @@
+<PullToRefresh (refresh)="onRefresh($event)" indicatorColor="#F97316">
+  <ScrollView (scroll)="onScroll($event)">
+    <StackLayout>
+      <!-- Hero + search (web dark gradient band) -->
+      <StackLayout class="hero">
+        <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4">
+          <Label class="hero-title" textWrap="true">
+            <FormattedString>
+              <Span text="Find Your "></Span>
+              <Span text="Mentor" color="#FB923C"></Span>
+              <Span text=" Match..."></Span>
+            </FormattedString>
+          </Label>
+
+          <GridLayout columns="*, auto" rows="auto" class="mt-5">
+            <GridLayout col="0" columns="auto, *, auto" rows="48" class="search-box">
+              <gk-icon col="0" name="magnifying-glass" color="#9CA3AF" [size]="18" verticalAlignment="center"></gk-icon>
+              <TextField
+                col="1"
+                verticalAlignment="center"
+                class="search-input"
+                hint="Search by name, expertise or skills..."
+                returnKeyType="search"
+                autocorrect="false"
+                [text]="nameDraft()"
+                (textChange)="nameDraft.set($event.value)"
+                (returnPress)="submitSearch()"
+              ></TextField>
+              @if (nameDraft().trim()) {
+                <GridLayout col="2" width="32" height="32" accessibilityLabel="Clear mentor search" (tap)="clearName()">
+                  <gk-icon name="close" color="#6B7280" [size]="12"></gk-icon>
+                </GridLayout>
+              }
+            </GridLayout>
+            <GridLayout col="1" width="48" height="48" rows="48" class="search-button ml-2" accessibilityLabel="Search" (tap)="submitSearch()">
+              <gk-icon name="magnifying-glass" color="#FFFFFF" [size]="20"></gk-icon>
+            </GridLayout>
+          </GridLayout>
+
+          <GridLayout columns="auto, *" rows="auto" class="mt-3">
+            <GridLayout col="0" columns="auto, auto, auto" rows="auto" class="filter-button" accessibilityLabel="Filters" (tap)="openFilters()">
+              <gk-icon col="0" name="filter" color="#FFFFFF" [size]="16"></gk-icon>
+              <Label col="1" text="Filters" class="filter-text ml-2" verticalAlignment="center"></Label>
+              @if (filterCount()) {
+                <Label col="2" [text]="'' + filterCount()" class="filter-count ml-2" verticalAlignment="center"></Label>
+              }
+            </GridLayout>
+          </GridLayout>
+
+          @if (chips().length) {
+            <FlexboxLayout flexWrap="wrap" class="mt-3">
+              @for (chip of chips(); track chip.key) {
+                <Label [text]="chip.label + '  ✕'" class="active-chip" [accessibilityLabel]="'Remove ' + chip.label" (tap)="removeChip(chip)"></Label>
+              }
+            </FlexboxLayout>
+          }
+        </StackLayout>
+      </StackLayout>
+
+      <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-5">
+        <!-- Recommended (only without filters) -->
+        @if (!hasActiveFilters() && (recommended() === null || recommended()!.length || recommendedError())) {
+          <Label [text]="recommendedPersonalized() ? 'Recommended for you' : 'Featured mentors'" class="text-lg font-bold text-blue-950"></Label>
+          <Label [text]="recommendedPersonalized() ? 'Based on your goals and interests' : 'Popular mentors on Gurokonekt'" class="text-sm text-slate-500 mt-1"></Label>
+          @if (recommendedError()) {
+            <Label [text]="recommendedError()" class="error-box mt-3" textWrap="true"></Label>
+          } @else if (recommended() === null) {
+            <StackLayout height="120" class="skeleton mt-3"></StackLayout>
+          } @else {
+            <ScrollView orientation="horizontal" scrollBarIndicatorVisible="false" class="mt-3">
+              <StackLayout orientation="horizontal">
+                @for (mentor of recommended(); track mentor.id) {
+                  <StackLayout [width]="screen.isTablet() ? 320 : 280" class="mr-4">
+                    <gk-mentor-recommended-card [mentor]="mentor" (open)="openProfile($event)"></gk-mentor-recommended-card>
+                  </StackLayout>
+                }
+              </StackLayout>
+            </ScrollView>
+          }
+          <StackLayout height="1" class="divider my-5"></StackLayout>
+        }
+
+        <!-- All mentors -->
+        <Label text="All Mentors" class="text-xl font-bold text-blue-950"></Label>
+        @if (!loading() && mentors().length) {
+          <Label [text]="countLabel()" class="text-sm text-slate-500 mt-1"></Label>
+        }
+
+        <StackLayout class="mt-4">
+          @if (loading()) {
+            @for (i of skeletons; track i) {
+              <StackLayout class="skeleton-card">
+                <GridLayout columns="auto, *" rows="auto">
+                  <StackLayout col="0" width="64" height="64" class="skeleton"></StackLayout>
+                  <StackLayout col="1" class="ml-4">
+                    <StackLayout height="14" width="60%" class="skeleton" horizontalAlignment="left"></StackLayout>
+                    <StackLayout height="12" width="40%" class="skeleton mt-2" horizontalAlignment="left"></StackLayout>
+                    <StackLayout height="12" width="70%" class="skeleton mt-2" horizontalAlignment="left"></StackLayout>
+                  </StackLayout>
+                </GridLayout>
+                <StackLayout height="44" class="skeleton mt-4"></StackLayout>
+                <StackLayout height="40" class="skeleton-orange mt-4"></StackLayout>
+              </StackLayout>
+            }
+          } @else if (error()) {
+            <GridLayout columns="auto, *" rows="auto" class="error-card">
+              <gk-icon col="0" name="alert-circle" color="#B91C1C" [size]="18" verticalAlignment="top"></gk-icon>
+              <Label col="1" [text]="error()" class="text-sm text-red-700 ml-2" textWrap="true"></Label>
+            </GridLayout>
+          } @else if (!mentors().length) {
+            <StackLayout class="empty-card">
+              <GridLayout width="48" height="48" class="empty-icon" horizontalAlignment="center">
+                <gk-icon name="magnifying-glass" color="#F97316" [size]="24"></gk-icon>
+              </GridLayout>
+              <Label text="No mentors match your search" class="mt-4 text-base font-bold text-blue-950 text-center" textWrap="true"></Label>
+              <Label
+                text="We could not find mentors that match the selected filters. Try broadening your search criteria or clearing a few filters to see more results."
+                class="mt-2 text-sm text-slate-500 text-center"
+                textWrap="true"
+              ></Label>
+            </StackLayout>
+          } @else {
+            @for (mentor of mentors(); track mentor.id) {
+              <gk-mentor-info-card [mentor]="mentor" (viewProfile)="openProfile($event)"></gk-mentor-info-card>
+            }
+            @if (loadingMore()) {
+              <ActivityIndicator busy="true" color="#F97316" width="28" height="28" class="my-4"></ActivityIndicator>
+            }
+          }
+        </StackLayout>
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+</PullToRefresh>

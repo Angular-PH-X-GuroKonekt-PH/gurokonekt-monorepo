@@ -31,6 +31,7 @@ export const API_ENDPOINTS = {
     dashboard: (userId: string) => `/user/${userId}/dashboard`,
     activationRequest: (userId: string) => `/user/${userId}/activation-request`,
     activate: (userId: string) => `/user/${userId}/activate`,
+    availabilitySlots: (userId: string) => `/user/${userId}/availability/slots`,
   },
   booking: {
     forUser: (userId: string) => `/booking/user/${userId}`,
@@ -40,9 +41,13 @@ export const API_ENDPOINTS = {
     reject: (id: string) => `/booking/${id}/reject`,
     cancel: (id: string) => `/booking/${id}/cancel`,
     complete: (id: string) => `/booking/${id}/complete`,
+    create: '/booking',
+    mentorBookedSlots: (mentorId: string) => `/booking/mentor/${mentorId}/booked-slots`,
   },
   reviews: '/reviews',
   search: {
+    list: '/search',
+    mentor: (userId: string) => `/search/mentor/${userId}`,
     recommended: '/search/recommended',
   },
   badges: {

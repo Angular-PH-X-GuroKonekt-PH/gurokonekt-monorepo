@@ -1,11 +1,9 @@
 import { Component, NO_ERRORS_SCHEMA, OnInit, computed, inject, signal } from '@angular/core';
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
-import { Utils } from '@nativescript/core';
 import { BookingCardInterface, BookingStatus } from '@gurokonekt/models/interfaces/booking/booking.model';
 import { BookingService } from '../../core/booking/booking.service';
-import type { MentorRecommendationResultInterface, MentorSearchItemInterface } from '@gurokonekt/models/interfaces/search/search.model';
-import { environment } from '../../environments/environment';
-import { API_ENDPOINTS, ApiClient, ApiResponse } from '../../core/api/api-client';
+import { MentorSearchService } from '../../core/mentor/mentor-search.service';
+import type { MentorSearchItemInterface } from '@gurokonekt/models/interfaces/search/search.model';
 import { AuthSessionStore } from '../../core/auth/auth-session';
 import { ScreenService } from '../../core/layout/screen.service';
 import { ProfileService } from '../../core/profile/profile.service';
@@ -29,8 +27,8 @@ import { BookingWidgetComponent, GreetingCardComponent, MentorRecommendedCardCom
   styleUrls: ['./dashboard.css'],
 })
 export class MenteeDashboardComponent implements OnInit {
-  private readonly api = inject(ApiClient);
   private readonly bookingService = inject(BookingService);
+  private readonly mentorSearch = inject(MentorSearchService);
   private readonly sessionStore = inject(AuthSessionStore);
   private readonly router = inject(RouterExtensions);
   protected readonly profile = inject(ProfileService);
@@ -73,11 +71,7 @@ export class MenteeDashboardComponent implements OnInit {
 
   private async loadRecommendations(): Promise<void> {
     try {
-      const result = await this.api.get<ApiResponse<MentorRecommendationResultInterface>>(API_ENDPOINTS.search.recommended, {
-        auth: true,
-        query: { limit: 6 },
-      });
-      this.mentors.set(result.data?.results ?? []);
+      this.mentors.set((await this.mentorSearch.recommended(6)).results);
     } catch {
       this.mentors.set([]);
     }
@@ -92,9 +86,8 @@ export class MenteeDashboardComponent implements OnInit {
     this.goToTab('bookings', { bookingId: booking.id });
   }
 
-  /** Mentor profiles aren't in the app yet; open the website's page. */
   protected openMentor(mentor: MentorSearchItemInterface): void {
-    Utils.openUrl(`${environment.webAppUrl}/mentor-profile/${mentor.id}`);
+    this.router.navigate(['/mentor', mentor.id]);
   }
 }
 

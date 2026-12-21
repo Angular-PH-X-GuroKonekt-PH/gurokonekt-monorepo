@@ -6,6 +6,10 @@ import {
   BookingSortOrder,
   BookingStatus,
 } from '@gurokonekt/models/interfaces/booking/booking.model';
+import type {
+  AvailabilitySlotInstanceInterface,
+} from '@gurokonekt/models/interfaces/user/user.model';
+import type { MentorBookedSlotInterface } from '@gurokonekt/models/interfaces/booking/booking.model';
 import { API_ENDPOINTS, ApiClient, ApiResponse } from '../api/api-client';
 import { getErrorMessage, isApiError } from '../api/api-errors';
 
@@ -59,6 +63,36 @@ export class BookingService {
       return result.data ? parse(result.data) : null;
     } catch {
       return null;
+    }
+  }
+
+  /** Mentee books a slot (web createBooking). sessionDateTime is the slot's UTC start. */
+  create(body: { mentorId: string; sessionDateTime: string; menteeNotes?: string }): Promise<BookingActionResult> {
+    return this.act(() => this.api.postJson(API_ENDPOINTS.booking.create, body, { auth: true }));
+  }
+
+  /** A mentor's PENDING/APPROVED booking times. Errors → [] (web). */
+  async bookedSlots(mentorId: string): Promise<MentorBookedSlotInterface[]> {
+    try {
+      const result = await this.api.get<ApiResponse<MentorBookedSlotInterface[]>>(API_ENDPOINTS.booking.mentorBookedSlots(mentorId), {
+        auth: true,
+      });
+      return result.data ?? [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Concrete bookable slots between two date keys. Errors → [] (web crashes here). */
+  async availabilitySlots(mentorId: string, startDate: string, endDate: string): Promise<AvailabilitySlotInstanceInterface[]> {
+    try {
+      const result = await this.api.get<ApiResponse<{ slots: AvailabilitySlotInstanceInterface[] }>>(
+        API_ENDPOINTS.user.availabilitySlots(mentorId),
+        { auth: true, query: { startDate, endDate } },
+      );
+      return result.data?.slots ?? [];
+    } catch {
+      return [];
     }
   }
 

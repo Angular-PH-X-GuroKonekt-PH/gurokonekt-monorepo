@@ -1,0 +1,126 @@
+<GridLayout rows="auto, *, auto" class="bg-gray-50">
+  <GridLayout row="0" columns="auto, *" rows="auto" class="topbar bg-white">
+    <GridLayout col="0" width="40" height="40" accessibilityLabel="Back" (tap)="back()">
+      <gk-icon name="chevron-left" color="#374151" [size]="22"></gk-icon>
+    </GridLayout>
+    <Label col="1" text="Book Session" class="text-lg font-semibold text-gray-900 ml-1" verticalAlignment="center"></Label>
+  </GridLayout>
+
+  @if (loading()) {
+    <ActivityIndicator row="1" busy="true" color="#F97316" width="48" height="48" verticalAlignment="center"></ActivityIndicator>
+  } @else if (!mentor()) {
+    <StackLayout row="1" verticalAlignment="center" horizontalAlignment="center" class="px-8">
+      <Label text="We couldn't load this mentor." class="text-base font-semibold text-gray-900 text-center" textWrap="true"></Label>
+      <Button text="Try again" class="retry mt-4" (tap)="load()"></Button>
+    </StackLayout>
+  } @else {
+    <ScrollView row="1">
+      <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-4">
+        <!-- Mentor summary -->
+        <GridLayout columns="auto, *" rows="auto" class="mentor-card">
+          <Image col="0" [src]="avatar()" width="56" height="56" class="avatar" stretch="aspectFill"></Image>
+          <StackLayout col="1" class="ml-3" verticalAlignment="center">
+            <Label [text]="fullName()" class="text-base font-bold text-white" textWrap="true"></Label>
+            <Label [text]="mentor()!.title || 'Verified Mentor'" class="text-sm mentor-title" textWrap="true"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <!-- Date -->
+        <StackLayout class="card bg-white mt-4">
+          <GridLayout columns="*, auto" rows="auto" class="mb-3">
+            <Label col="0" text="Select Date" class="section-title" verticalAlignment="center"></Label>
+            <Label col="1" text="Next 90 Days" class="text-xs text-slate-500" verticalAlignment="center"></Label>
+          </GridLayout>
+          <gk-month-calendar
+            [minKey]="todayKey()"
+            [maxKey]="maxKey()"
+            [available]="availableKeys()"
+            [selected]="selectedDate()"
+            (picked)="selectDate($event)"
+            (unavailablePicked)="unavailableDate()"
+          ></gk-month-calendar>
+          <StackLayout orientation="horizontal" class="mt-3">
+            <StackLayout width="10" height="10" class="dot-selected" verticalAlignment="center"></StackLayout>
+            <Label text="Selected" class="text-xs text-slate-500 ml-1 mr-4" verticalAlignment="center"></Label>
+            <StackLayout width="10" height="10" class="dot-available" verticalAlignment="center"></StackLayout>
+            <Label text="Available" class="text-xs text-slate-500 ml-1" verticalAlignment="center"></Label>
+          </StackLayout>
+        </StackLayout>
+
+        <!-- Slots -->
+        <StackLayout class="card bg-white mt-4">
+          <GridLayout columns="*, auto" rows="auto">
+            <Label col="0" text="Available Time Slots" class="section-title" verticalAlignment="center"></Label>
+            <Label col="1" [text]="selectedOption()?.dateLabel || 'Select a date'" class="text-sm text-slate-500" verticalAlignment="center"></Label>
+          </GridLayout>
+          <Label [text]="'Times shown in ' + timezone()" class="text-xs text-slate-400 mt-1"></Label>
+
+          @if (!dates().length) {
+            <!-- Improvement: web shows nothing when a mentor has no free slots -->
+            <Label text="No available time slots in the next 90 days." class="empty-box mt-3" textWrap="true"></Label>
+          } @else if (!slotOptions().length) {
+            <Label text="Select an available date to see time slots." class="empty-box mt-3" textWrap="true"></Label>
+          } @else {
+            <FlexboxLayout flexWrap="wrap" justifyContent="space-between" class="mt-3">
+              @for (slot of slotOptions(); track slot.start) {
+                <StackLayout
+                  width="48%"
+                  class="slot"
+                  [class.slot-booked]="slot.isBooked"
+                  [class.slot-selected]="selectedSlot()?.start === slot.start"
+                  [accessibilityLabel]="slot.label + (slot.isBooked ? ', booked' : '')"
+                  (tap)="selectSlot(slot)"
+                >
+                  <Label [text]="slot.isBooked ? 'Booked' : 'Available'" class="slot-state"></Label>
+                  <Label [text]="slot.label" class="slot-label"></Label>
+                </StackLayout>
+              }
+            </FlexboxLayout>
+          }
+        </StackLayout>
+
+        <!-- Notes -->
+        <StackLayout class="card bg-white mt-4">
+          <GridLayout columns="*, auto" rows="auto">
+            <Label col="0" text="Mentee Notes" class="section-title" verticalAlignment="center"></Label>
+            <Label col="1" [text]="'Optional (' + notes().length + '/' + notesMax + ')'" class="text-xs text-slate-500" verticalAlignment="center"></Label>
+          </GridLayout>
+          <TextView
+            class="notes mt-3"
+            hint="Tell your mentor what you'd like to achieve in this session (e.g., resume review, algorithm help, career advice)..."
+            [maxLength]="notesMax"
+            [text]="notes()"
+            (textChange)="notes.set($event.value)"
+          ></TextView>
+        </StackLayout>
+
+        @if (errorMessage()) {
+          <Label [text]="errorMessage()" class="error-box mt-4" textWrap="true"></Label>
+        }
+      </StackLayout>
+    </ScrollView>
+
+    <!-- Sticky summary + confirm -->
+    <StackLayout row="2" class="footer bg-white">
+      <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-3">
+        <GridLayout columns="auto, *" rows="auto">
+          <gk-icon col="0" name="calendar-days" color="#F97316" [size]="20"></gk-icon>
+          <StackLayout col="1" class="ml-2">
+            <Label text="SELECTED SCHEDULE" class="eyebrow"></Label>
+            <Label [text]="summary()" class="text-sm font-semibold text-blue-950"></Label>
+          </StackLayout>
+        </GridLayout>
+        <GridLayout
+          columns="*, auto"
+          rows="50"
+          class="confirm mt-3"
+          [opacity]="submitting() || !selectedSlot() ? 0.5 : 1"
+          (tap)="!submitting() && selectedSlot() && confirm()"
+        >
+          <Label col="0" colSpan="2" [text]="submitting() ? 'Confirming...' : 'Confirm Booking'" class="confirm-text" horizontalAlignment="center" verticalAlignment="center"></Label>
+          <gk-icon col="1" name="chevron-right" color="#FFFFFF" [size]="18" verticalAlignment="center"></gk-icon>
+        </GridLayout>
+      </StackLayout>
+    </StackLayout>
+  }
+</GridLayout>

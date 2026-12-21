@@ -69,7 +69,7 @@ import { NativeScriptCommonModule } from '@nativescript/angular';
         <Label class="text-center mt-3" textWrap="true">
           <FormattedString>
             <Span [text]="titles()[current() - 1]" class="text-sm font-semibold text-gray-900"></Span>
-            <Span [text]="'  ·  ' + (descriptions()[current() - 1] || '')" class="text-xs text-gray-500"></Span>
+            <Span [text]="descriptions()[current() - 1] ? '  ·  ' + descriptions()[current() - 1] : ''" class="text-xs text-gray-500"></Span>
           </FormattedString>
         </Label>
       }

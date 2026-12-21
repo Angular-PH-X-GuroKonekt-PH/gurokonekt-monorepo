@@ -56,3 +56,10 @@ export function localDateTimeToUtcWith(date: string, time: string, timezone: str
 
   return matches.length ? new Date(matches[0]) : null;
 }
+
+/** Web shiftDateKey: move a "yyyy-MM-dd" key by whole days (pure UTC). */
+export function shiftDateKey(dateKey: string, days: number): string {
+  const date = new Date(`${dateKey}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
