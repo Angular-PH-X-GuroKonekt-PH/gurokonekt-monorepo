@@ -14,6 +14,8 @@ import { AppComponent } from './app.component';
 
 // Inline SVG (icons, badge art), used by gk-icon and gk-badge-hex.
 registerElement('SVGView', () => require('@nativescript-community/ui-svg').SVGView);
+// Pull-to-refresh around the Bookings lists.
+registerElement('PullToRefresh', () => require('@nativescript-community/ui-pulltorefresh').PullToRefresh);
 
 /**
  * Disable zone by setting this to true

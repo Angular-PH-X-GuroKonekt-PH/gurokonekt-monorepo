@@ -1,7 +1,8 @@
 import { Component, NO_ERRORS_SCHEMA, OnInit, computed, inject, signal } from '@angular/core';
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { Utils } from '@nativescript/core';
-import { BookingCardInterface, BookingListResponse, BookingStatus } from '@gurokonekt/models/interfaces/booking/booking.model';
+import { BookingCardInterface, BookingStatus } from '@gurokonekt/models/interfaces/booking/booking.model';
+import { BookingService } from '../../core/booking/booking.service';
 import type { MentorRecommendationResultInterface, MentorSearchItemInterface } from '@gurokonekt/models/interfaces/search/search.model';
 import { environment } from '../../environments/environment';
 import { API_ENDPOINTS, ApiClient, ApiResponse } from '../../core/api/api-client';
@@ -29,6 +30,7 @@ import { BookingWidgetComponent, GreetingCardComponent, MentorRecommendedCardCom
 })
 export class MenteeDashboardComponent implements OnInit {
   private readonly api = inject(ApiClient);
+  private readonly bookingService = inject(BookingService);
   private readonly sessionStore = inject(AuthSessionStore);
   private readonly router = inject(RouterExtensions);
   protected readonly profile = inject(ProfileService);
@@ -65,13 +67,8 @@ export class MenteeDashboardComponent implements OnInit {
   private async loadBookings(): Promise<void> {
     const userId = this.sessionStore.session()?.user.id;
     if (!userId) return;
-    try {
-      const result = await this.api.get<ApiResponse<BookingListResponse>>(API_ENDPOINTS.booking.forUser(userId), { auth: true });
-      this.bookings.set((result.data?.data ?? []).filter((b) => b.status !== BookingStatus.DELETED && !b.isDeleted));
-    } catch {
-      // Web handleApiErrorWithFallback([]): show the empty state.
-      this.bookings.set([]);
-    }
+    // Errors fall back to [] (web handleApiErrorWithFallback): the empty state shows.
+    this.bookings.set(await this.bookingService.allForUser(userId));
   }
 
   private async loadRecommendations(): Promise<void> {
@@ -86,8 +83,13 @@ export class MenteeDashboardComponent implements OnInit {
     }
   }
 
-  protected goToTab(tab: 'find-mentors' | 'bookings'): void {
-    this.router.navigate(['/home', tab]);
+  protected goToTab(tab: 'find-mentors' | 'bookings', queryParams?: Record<string, string>): void {
+    this.router.navigate(['/home', tab], { queryParams });
+  }
+
+  /** Web: row → /booking-overview?bookingId=, history "View all" → ?tab=Completed. */
+  protected openBooking(booking: BookingCardInterface): void {
+    this.goToTab('bookings', { bookingId: booking.id });
   }
 
   /** Mentor profiles aren't in the app yet; open the website's page. */

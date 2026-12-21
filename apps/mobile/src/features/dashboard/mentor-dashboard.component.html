@@ -108,25 +108,26 @@
           <Label text="No bookings found." class="text-sm text-slate-500 text-center py-8"></Label>
         } @else {
           @for (booking of visibleBookings(); track booking.id; let last = $last) {
-            <GridLayout columns="auto, *, auto" rows="auto, auto" class="row" [class.row-divider]="!last" (tap)="openDetails(booking)">
+            <GridLayout columns="auto, *, auto, auto" rows="auto, auto" class="row" [class.row-divider]="!last" (tap)="openDetails(booking)">
               <Image row="0" col="0" [src]="menteeAvatar(booking)" width="40" height="40" class="avatar" stretch="aspectFill"></Image>
               <StackLayout row="0" col="1" class="ml-3" verticalAlignment="center">
                 <Label [text]="menteeName(booking)" class="text-sm font-bold text-blue-950"></Label>
                 <Label [text]="when(booking)" class="text-xs text-slate-500 mt-1"></Label>
               </StackLayout>
+              <gk-status-pill row="0" col="2" [status]="booking.status" verticalAlignment="center"></gk-status-pill>
               <Label
                 row="0"
-                col="2"
-                [text]="statusLabel(booking.status)"
-                class="status-pill"
-                [backgroundColor]="statusStyle(booking.status).bg"
-                [color]="statusStyle(booking.status).fg"
+                col="3"
+                text="⋯"
+                class="row-menu"
+                accessibilityLabel="Open booking actions"
                 verticalAlignment="center"
+                (tap)="openActions(booking)"
               ></Label>
               <Label
                 row="1"
                 col="1"
-                colSpan="2"
+                colSpan="3"
                 [text]="'Mentee notes: ' + (booking.menteeNotes || '—')"
                 class="text-xs text-slate-500 ml-3 mt-2"
                 textWrap="true"

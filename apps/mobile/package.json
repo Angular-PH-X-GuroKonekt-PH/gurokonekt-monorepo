@@ -5,6 +5,7 @@
   "version": "0.0.0",
   "dependencies": {
     "@nativescript-community/ui-document-picker": "1.1.29",
+    "@nativescript-community/ui-pulltorefresh": "2.5.11",
     "@nativescript-community/ui-svg": "0.2.29",
     "@nativescript/core": "*",
     "@nativescript/google-signin": "2.1.1",

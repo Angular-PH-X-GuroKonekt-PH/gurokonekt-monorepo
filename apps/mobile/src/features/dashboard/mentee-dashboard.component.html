@@ -10,7 +10,7 @@
         [loading]="bookingsLoading()"
         [timezone]="profile.timezone()"
         (viewAll)="goToTab('bookings')"
-        (viewDetails)="goToTab('bookings')"
+        (viewDetails)="openBooking($event)"
       ></gk-booking-widget>
     </StackLayout>
 
@@ -21,8 +21,8 @@
         [totalCount]="history().length"
         [loading]="bookingsLoading()"
         [timezone]="profile.timezone()"
-        (viewAll)="goToTab('bookings')"
-        (viewDetails)="goToTab('bookings')"
+        (viewAll)="goToTab('bookings', { tab: 'Completed' })"
+        (viewDetails)="openBooking($event)"
       ></gk-booking-widget>
     </StackLayout>
 

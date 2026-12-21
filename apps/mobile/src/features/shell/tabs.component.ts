@@ -10,6 +10,7 @@ import { ProfileService } from '../../core/profile/profile.service';
 import { IconComponent } from '../../shared/ui/icon.component';
 import { MenteeDashboardComponent } from '../dashboard/mentee-dashboard.component';
 import { MentorDashboardComponent } from '../dashboard/mentor-dashboard.component';
+import { BookingsPageComponent } from '../bookings/bookings-page.component';
 
 /** Dashboard tab: the role decides which dashboard (web menteeCanMatch / mentorCanMatch). */
 @Component({
@@ -25,6 +26,18 @@ import { MentorDashboardComponent } from '../dashboard/mentor-dashboard.componen
   `,
 })
 export class DashboardTabComponent {
+  private readonly sessionStore = inject(AuthSessionStore);
+  protected readonly isMentor = computed(() => this.sessionStore.session()?.user.role?.toLowerCase() === 'mentor');
+}
+
+/** Bookings tab: the role decides mentee or mentor booking overview. */
+@Component({
+  selector: 'gk-bookings-tab',
+  imports: [NativeScriptCommonModule, BookingsPageComponent],
+  schemas: [NO_ERRORS_SCHEMA],
+  template: `<gk-bookings-page [viewer]="isMentor() ? 'mentor' : 'mentee'"></gk-bookings-page>`,
+})
+export class BookingsTabComponent {
   private readonly sessionStore = inject(AuthSessionStore);
   protected readonly isMentor = computed(() => this.sessionStore.session()?.user.role?.toLowerCase() === 'mentor');
 }

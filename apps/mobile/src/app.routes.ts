@@ -9,7 +9,12 @@ import { MenteeSetupComponent } from './features/profile-setup/mentee-setup.comp
 import { MentorSetupComponent } from './features/profile-setup/mentor-setup.component';
 import { SecuritySetupComponent } from './features/security-setup/security-setup.component';
 import { ShellComponent } from './features/shell/shell.component';
-import { ComingSoonTabComponent, DashboardTabComponent, ProfileTabComponent } from './features/shell/tabs.component';
+import {
+  BookingsTabComponent,
+  ComingSoonTabComponent,
+  DashboardTabComponent,
+  ProfileTabComponent,
+} from './features/shell/tabs.component';
 
 /** Placeholder routes for screens arriving in later phases (web route in `webPath`). */
 const comingSoon = (path: string, title: string, icon: string, webPath: string) => ({
@@ -44,7 +49,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: DashboardTabComponent },
       comingSoon('find-mentors', 'Find Mentors', 'users', 'find-mentors'),
-      comingSoon('bookings', 'Bookings', 'book-open', 'booking-overview'),
+      { path: 'bookings', component: BookingsTabComponent },
       comingSoon('availability', 'Availability', 'calendar-days', 'manage-availability'),
       { path: 'profile', component: ProfileTabComponent },
     ],

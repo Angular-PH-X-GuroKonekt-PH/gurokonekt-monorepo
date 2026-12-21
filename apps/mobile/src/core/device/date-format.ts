@@ -13,7 +13,11 @@ export type DatePattern =
   /** "March 5, 2026" (Angular "MMMM d, y") */
   | 'MMMM d, yyyy'
   /** "Monday" */
-  | 'EEEE';
+  | 'EEEE'
+  /** "2026-03-05" (date input value) */
+  | 'yyyy-MM-dd'
+  /** "14:30" (time input value) */
+  | 'HH:mm';
 
 export function formatInTimezone(value: Date | string | number, pattern: DatePattern, timezone?: string | null): string {
   const date = value instanceof Date ? value : new Date(value);

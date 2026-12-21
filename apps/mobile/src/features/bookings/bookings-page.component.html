@@ -1,0 +1,62 @@
+<PullToRefresh (refresh)="onRefresh($event)" indicatorColor="#F97316">
+  <ScrollView (scroll)="onScroll($event)">
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-5">
+      <!-- Section title (web SectionTitle) -->
+      <Label [text]="copy().title" class="text-2xl font-bold text-brand" textWrap="true"></Label>
+      <Label [text]="copy().subtitle" class="mt-1 text-sm text-gray-600" textWrap="true"></Label>
+
+      <StackLayout class="list-card bg-white mt-5">
+        <GridLayout columns="*, auto" rows="auto" class="list-header">
+          <Label col="0" [text]="copy().cardTitle" class="text-lg font-bold text-gray-900" verticalAlignment="center"></Label>
+          <GridLayout col="1" columns="auto, auto" rows="auto" class="sort-button" accessibilityLabel="Sort bookings" (tap)="chooseSort()">
+            <Label col="0" text="Sort: " class="text-xs text-gray-500" verticalAlignment="center"></Label>
+            <Label col="1" [text]="sortLabel()" class="text-xs font-semibold text-gray-700" verticalAlignment="center"></Label>
+          </GridLayout>
+        </GridLayout>
+
+        <!-- Status tabs (web table tabs) -->
+        <ScrollView orientation="horizontal" scrollBarIndicatorVisible="false">
+          <StackLayout orientation="horizontal" class="px-4 pb-3">
+            @for (tab of tabs; track tab) {
+              <Label [text]="tab" class="tab" [class.tab-active]="tab === store.tab()" (tap)="selectTab(tab)"></Label>
+            }
+          </StackLayout>
+        </ScrollView>
+
+        <StackLayout class="px-4 pb-2">
+          @if (store.loading()) {
+            @for (i of skeletons; track i) {
+              <StackLayout class="skeleton-card">
+                <GridLayout columns="auto, *" rows="auto">
+                  <StackLayout col="0" width="44" height="44" class="skeleton-circle"></StackLayout>
+                  <StackLayout col="1" class="ml-3" verticalAlignment="center">
+                    <StackLayout height="14" width="50%" class="skeleton-bar" horizontalAlignment="left"></StackLayout>
+                    <StackLayout height="12" width="30%" class="skeleton-bar mt-2" horizontalAlignment="left"></StackLayout>
+                  </StackLayout>
+                </GridLayout>
+                <StackLayout height="36" class="skeleton-bar mt-3"></StackLayout>
+              </StackLayout>
+            }
+          } @else if (store.items().length === 0) {
+            <Label text="No bookings found." class="text-sm text-gray-500 text-center py-10"></Label>
+          } @else {
+            @for (booking of store.items(); track booking.id) {
+              <gk-booking-card
+                [booking]="booking"
+                [counterparty]="counterparty()"
+                [timezone]="profile.displayTimezone()"
+                (opened)="openDetails($event)"
+                (actions)="openActions($event)"
+              ></gk-booking-card>
+            }
+            @if (store.loadingMore()) {
+              <ActivityIndicator busy="true" color="#F97316" width="28" height="28" class="my-4"></ActivityIndicator>
+            } @else if (store.hasMore()) {
+              <Label text="Load more" class="load-more" (tap)="store.loadMore()"></Label>
+            }
+          }
+        </StackLayout>
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+</PullToRefresh>

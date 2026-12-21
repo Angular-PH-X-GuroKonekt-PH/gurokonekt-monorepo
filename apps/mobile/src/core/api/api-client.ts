@@ -35,7 +35,13 @@ export const API_ENDPOINTS = {
   booking: {
     forUser: (userId: string) => `/booking/user/${userId}`,
     mentor: '/booking/mentor',
+    byId: (id: string) => `/booking/${id}`,
+    approve: (id: string) => `/booking/${id}/approve`,
+    reject: (id: string) => `/booking/${id}/reject`,
+    cancel: (id: string) => `/booking/${id}/cancel`,
+    complete: (id: string) => `/booking/${id}/complete`,
   },
+  reviews: '/reviews',
   search: {
     recommended: '/search/recommended',
   },

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { API_ENDPOINTS, ApiClient, ApiResponse } from '../api/api-client';
 import { AuthSessionStore } from '../auth/auth-session';
+import { getDeviceTimezone } from '../device/device-timezone';
 
 export const FALLBACK_AVATAR = '~/assets/no_profile_avatar.png';
 
@@ -46,6 +47,8 @@ export class ProfileService {
   readonly avatarUrl = computed(() => resolveAvatarUrl(this.profile()));
   /** Web displayTimezone without the device override: profile timezone, else the device's. */
   readonly timezone = computed(() => this.profile()?.timezone || null);
+  /** The zone booking times are shown and entered in (profile, else device). */
+  readonly displayTimezone = computed(() => this.timezone() || getDeviceTimezone());
 
   async load(): Promise<UserProfile | null> {
     const userId = this.sessionStore.session()?.user.id;
