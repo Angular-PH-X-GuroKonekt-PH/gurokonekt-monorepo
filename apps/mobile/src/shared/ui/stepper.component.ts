@@ -11,7 +11,8 @@ import { NativeScriptCommonModule } from '@nativescript/angular';
   imports: [NativeScriptCommonModule],
   schemas: [NO_ERRORS_SCHEMA],
   template: `
-    <StackLayout class="mb-6">
+    <!-- No bottom margin: the pinned header container owns the spacing below. -->
+    <StackLayout>
       <GridLayout [columns]="columns()" class="stepper">
         @for (title of titles(); track $index; let i = $index) {
           <!-- connector line before every step except the first -->

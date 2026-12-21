@@ -8,6 +8,7 @@ import type {
 import { API_ENDPOINTS, ApiClient, ApiError, isApiError } from '../api/api-client';
 import { buildMultipart } from '../api/multipart';
 import { PickedDocument, readDocumentBytes } from '../files/picked-document';
+import { AuthSession, toAuthSession } from './auth-session';
 
 /** Mentor request as sent from mobile: the document is a picked file, not a browser File. */
 export type MobileRegisterMentorRequest = Omit<RegisterMentorRequest, 'files'> & {
@@ -22,7 +23,7 @@ export interface GoogleRegistrationContext {
 }
 
 export type GoogleSignInResult =
-  | { kind: 'signed-in' }
+  | { kind: 'signed-in'; session: AuthSession }
   | { kind: 'registration-required'; context: GoogleRegistrationContext };
 
 /** Mentee registration fields minus email and password, which Google covers. */
@@ -100,6 +101,17 @@ export class AuthApiService {
     }
   }
 
+  /** Email/password sign-in. Error wording matches the web getAuthErrorMessage. */
+  async login(credentials: { email: string; password: string }): Promise<AuthSession> {
+    let response: unknown;
+    try {
+      response = await this.api.postJson(API_ENDPOINTS.auth.login, credentials);
+    } catch (error) {
+      throw toLoginError(error);
+    }
+    return toAuthSession(response);
+  }
+
   async signInWithGoogle(idToken: string): Promise<GoogleSignInResult> {
     try {
       const response = await this.api.postJson<{ data?: Partial<GoogleRegistrationRequiredInterface> }>(
@@ -113,7 +125,7 @@ export class AuthApiService {
           context: { ...data.registration, prefill: data.prefill },
         };
       }
-      return { kind: 'signed-in' };
+      return { kind: 'signed-in', session: toAuthSession(response) };
     } catch (error) {
       throw toGoogleError(error, 'Google sign-in failed. Please try again.');
     }
@@ -177,6 +189,29 @@ function toRegistrationError(error: unknown): RegistrationError {
   else if (status === 409) message = 'An account with this email already exists. Please try logging in instead.';
   else if (status === 429) message = serverMessage || 'Too many attempts. Please try again later.';
   else if (status === 500) message = 'Server error. Please try again in a few moments.';
+  else message = serverMessage || 'An unexpected error occurred. Please try again.';
+  return { status, message };
+}
+
+const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again.';
+
+/** Same wording as the web getAuthErrorMessage / mapStatusToMessage for /auth/login. */
+function toLoginError(error: unknown): RegistrationError {
+  if (!isApiError(error)) {
+    return { status: -1, message: 'An unexpected error occurred. Please try again.' };
+  }
+  const { status, serverMessage, errorCode } = error as ApiError;
+  let message: string;
+  if (status === 401 && errorCode === 'SESSION_EXPIRED') message = SESSION_EXPIRED_MESSAGE;
+  else if (status === 401) message = 'Invalid email or password. Please try again.';
+  else if (status === 403) message = serverMessage || 'Please verify your email before logging in.';
+  else if (status === 0) message = 'We could not reach the server. Check your connection and try again.';
+  else if (status === 400) message = serverMessage || 'Please check your information and try again.';
+  else if (status === 404) message = serverMessage || 'We could not find what you were looking for. Please try again later.';
+  else if (status === 422) message = 'Validation failed. Please check your inputs and try again.';
+  else if (status === 429) message = serverMessage || 'Too many requests. Please wait a moment before trying again.';
+  else if (status === 500) message = 'Server error. Please try again in a few moments.';
+  else if (status === 503) message = 'Service temporarily unavailable. Please try again later.';
   else message = serverMessage || 'An unexpected error occurred. Please try again.';
   return { status, message };
 }

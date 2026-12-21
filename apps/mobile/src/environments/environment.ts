@@ -3,7 +3,7 @@ export const environment = {
   /** Same API as the web app's default (test) environment. */
   apiUrl: 'https://test-api.gurokonekt.com/api',
   /** Web app origin; email links (e.g. verify-email) open here. */
-  webAppUrl: 'https://app.gurokonekt.com',
+  webAppUrl: 'https://test-portal.gurokonekt.com',
   landingPageUrl: 'https://gurokonekt.com',
   google: {
     /** Web OAuth client ID (public). Google issues ID tokens for this audience on Android. */

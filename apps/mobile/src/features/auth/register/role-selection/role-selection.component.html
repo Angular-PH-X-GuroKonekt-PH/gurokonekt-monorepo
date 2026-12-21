@@ -3,11 +3,19 @@
     <StackLayout
       [width]="screen.wideContentWidth()"
       horizontalAlignment="center"
-      class="py-8"
+      [class.py-8]="screen.isTablet()"
+      [class.py-6]="!screen.isTablet()"
       [class.px-4]="!screen.isTablet()"
     >
       <!-- Logo / wordmark -->
-      <Label horizontalAlignment="center" class="font-bold mb-8" [class.text-3xl]="!screen.isTablet()" [class.text-4xl]="screen.isTablet()">
+      <Label
+        horizontalAlignment="center"
+        class="font-bold"
+        [class.mb-8]="screen.isTablet()"
+        [class.mb-4]="!screen.isTablet()"
+        [class.text-2xl]="!screen.isTablet()"
+        [class.text-4xl]="screen.isTablet()"
+      >
         <FormattedString>
           <Span text="Guro" color="#1E3A8A"></Span>
           <Span text="Konekt" color="#F97316"></Span>
@@ -18,22 +26,34 @@
       <Label text="GETTING STARTED" class="text-sm font-semibold text-orange-600 text-center eyebrow"></Label>
       <Label
         text="Choose Your Path"
-        class="font-bold text-brand text-center mt-4"
-        [class.text-3xl]="!screen.isTablet()"
+        class="font-bold text-brand text-center"
+        [class.mt-4]="screen.isTablet()"
+        [class.mt-2]="!screen.isTablet()"
+        [class.text-2xl]="!screen.isTablet()"
         [class.text-4xl]="screen.isTablet()"
         textWrap="true"
       ></Label>
       <Label
         text="Whether you're seeking mentorship or ready to share your knowledge, there's a perfect role for you."
-        class="text-gray-700 text-center mt-4 mb-8"
-        [class.text-base]="!screen.isTablet()"
+        class="text-gray-700 text-center"
+        [class.mt-4]="screen.isTablet()"
+        [class.mb-8]="screen.isTablet()"
+        [class.mt-2]="!screen.isTablet()"
+        [class.mb-5]="!screen.isTablet()"
+        [class.text-sm]="!screen.isTablet()"
         [class.text-lg]="screen.isTablet()"
         textWrap="true"
       ></Label>
 
       <!-- Google sign-up in progress -->
       @if (store.googleRegistration(); as google) {
-        <StackLayout class="rounded-2xl border-2 border-blue-100 bg-white p-5 mb-6">
+        <StackLayout
+          class="rounded-2xl border-2 border-blue-100 bg-white"
+          [class.p-5]="screen.isTablet()"
+          [class.mb-6]="screen.isTablet()"
+          [class.p-4]="!screen.isTablet()"
+          [class.mb-4]="!screen.isTablet()"
+        >
           <Label text="Signing up with Google" class="font-semibold text-gray-900 text-base"></Label>
           <Label class="mt-1 text-sm text-gray-600" textWrap="true">
             <FormattedString>
@@ -56,9 +76,12 @@
         @for (card of cards; track card.role) {
           <StackLayout
             [width]="screen.isTablet() ? '48.5%' : '100%'"
-            class="role-card bg-white border-2 mb-5"
-            [class.p-6]="!screen.isTablet()"
+            class="role-card bg-white border-2"
+            [class.role-card-compact]="!screen.isTablet()"
+            [class.p-4]="!screen.isTablet()"
+            [class.mb-3]="!screen.isTablet()"
             [class.p-8]="screen.isTablet()"
+            [class.mb-5]="screen.isTablet()"
             [class.role-card-mentee]="card.role === 'mentee'"
             [class.role-card-mentor]="card.role === 'mentor'"
             [class.selected]="selectedRole() === card.role"
@@ -66,28 +89,61 @@
             [accessibilityLabel]="card.badge + ': ' + card.title + (selectedRole() === card.role ? ', selected' : '')"
             (tap)="selectRole(card.role)"
           >
-            <GridLayout columns="*, auto" class="mb-5">
+            <GridLayout columns="*, auto" rows="auto" [class.mb-5]="screen.isTablet()" [class.mb-3]="!screen.isTablet()">
               <StackLayout col="0">
                 <Label
                   [text]="card.badge.toUpperCase()"
                   class="badge text-xs font-bold"
+                  [class.badge-compact]="!screen.isTablet()"
                   [class.badge-mentee]="card.role === 'mentee'"
                   [class.badge-mentor]="card.role === 'mentor'"
                   horizontalAlignment="left"
                 ></Label>
-                <Label [text]="card.title" class="text-2xl font-bold text-gray-900 mt-4" textWrap="true"></Label>
-                <Label [text]="card.description" class="text-base text-gray-600 mt-3" textWrap="true" lineHeight="4"></Label>
+                <Label
+                  [text]="card.title"
+                  class="font-bold text-gray-900"
+                  [class.text-2xl]="screen.isTablet()"
+                  [class.mt-4]="screen.isTablet()"
+                  [class.text-xl]="!screen.isTablet()"
+                  [class.mt-2]="!screen.isTablet()"
+                  textWrap="true"
+                ></Label>
+                <Label
+                  [text]="card.description"
+                  class="text-gray-600"
+                  [class.text-base]="screen.isTablet()"
+                  [class.mt-3]="screen.isTablet()"
+                  [class.text-sm]="!screen.isTablet()"
+                  [class.mt-2]="!screen.isTablet()"
+                  textWrap="true"
+                  [lineHeight]="screen.isTablet() ? 4 : 2"
+                ></Label>
               </StackLayout>
-              <Label col="1" [text]="card.icon" class="text-4xl ml-3" verticalAlignment="top"></Label>
+              <Image
+                col="1"
+                [src]="card.icon"
+                class="ml-3"
+                [width]="screen.isTablet() ? 48 : 40"
+                [height]="screen.isTablet() ? 48 : 40"
+                stretch="aspectFit"
+                verticalAlignment="top"
+              ></Image>
             </GridLayout>
 
             <StackLayout
-              class="rounded-xl p-4"
+              class="rounded-xl"
+              [class.p-4]="screen.isTablet()"
+              [class.p-3]="!screen.isTablet()"
               [class.bg-orange-50]="card.role === 'mentee'"
               [class.bg-blue-50]="card.role === 'mentor'"
             >
-              @for (bullet of card.bullets; track bullet) {
-                <GridLayout columns="auto, *" class="mb-3">
+              @for (bullet of card.bullets; track bullet; let last = $last) {
+                <GridLayout
+                  columns="auto, *"
+                  rows="auto"
+                  [class.mb-3]="screen.isTablet()"
+                  [class.mb-2]="!last && !screen.isTablet()"
+                >
                   <Label
                     col="0"
                     text="✓"
@@ -102,13 +158,18 @@
             </StackLayout>
 
             <StackLayout
-              class="mt-6 pt-5 border-t-2"
+              class="border-t-2"
+              [class.mt-6]="screen.isTablet()"
+              [class.pt-5]="screen.isTablet()"
+              [class.mt-4]="!screen.isTablet()"
+              [class.pt-3]="!screen.isTablet()"
               [class.border-orange-100]="card.role === 'mentee'"
               [class.border-blue-100]="card.role === 'mentor'"
             >
               <Label
                 [text]="selectedRole() === card.role ? '✓ Selected' : '→  Choose this path'"
                 class="pill text-sm font-semibold"
+                [class.pill-compact]="!screen.isTablet()"
                 [class.pill-mentee]="card.role === 'mentee'"
                 [class.pill-mentor]="card.role === 'mentor'"
                 [class.pill-selected]="selectedRole() === card.role"
@@ -120,7 +181,15 @@
       </FlexboxLayout>
 
       <!-- CTA -->
-      <StackLayout class="border-t-2 border-gray-200 mt-4 pt-8" horizontalAlignment="center" [width]="'100%'">
+      <StackLayout
+        class="border-t-2 border-gray-200"
+        [class.mt-4]="screen.isTablet()"
+        [class.pt-8]="screen.isTablet()"
+        [class.mt-2]="!screen.isTablet()"
+        [class.pt-5]="!screen.isTablet()"
+        horizontalAlignment="center"
+        [width]="'100%'"
+      >
         <Button
           text="Let's Get Started  🚀"
           class="btn-primary"
@@ -131,31 +200,26 @@
         ></Button>
 
         @if (!store.googleRegistration()) {
-          <GridLayout columns="*, auto, *" class="mt-8 mb-5" [width]="screen.isTablet() ? 400 : '100%'" horizontalAlignment="center">
+          <GridLayout
+            columns="*, auto, *"
+            [class.mt-8]="screen.isTablet()"
+            [class.mb-5]="screen.isTablet()"
+            [class.mt-5]="!screen.isTablet()"
+            [class.mb-4]="!screen.isTablet()"
+            [width]="screen.isTablet() ? 400 : '100%'" horizontalAlignment="center">
             <StackLayout col="0" height="1" class="bg-gray-200" verticalAlignment="center"></StackLayout>
             <Label col="1" text="or sign up faster with" class="text-sm text-gray-500 mx-3"></Label>
             <StackLayout col="2" height="1" class="bg-gray-200" verticalAlignment="center"></StackLayout>
           </GridLayout>
 
-          <GridLayout
-            columns="auto, *"
-            class="google-button"
+          <gk-auth-provider-button
+            provider="google"
+            text="Sign up with Google"
+            loadingText="Connecting to Google…"
+            [loading]="isGoogleLoading()"
             [width]="screen.isTablet() ? 400 : '100%'"
-            horizontalAlignment="center"
-            [opacity]="isGoogleLoading() ? 0.6 : 1"
-            accessibilityRole="button"
-            accessibilityLabel="Sign up with Google"
-            (tap)="signUpWithGoogle()"
-          >
-            <Label col="0" text="G" class="google-g" verticalAlignment="center"></Label>
-            <Label
-              col="0"
-              colSpan="2"
-              [text]="isGoogleLoading() ? 'Connecting to Google…' : 'Sign up with Google'"
-              class="text-sm font-medium text-center google-text"
-              verticalAlignment="center"
-            ></Label>
-          </GridLayout>
+            (pressed)="signUpWithGoogle()"
+          ></gk-auth-provider-button>
         }
       </StackLayout>
     </StackLayout>

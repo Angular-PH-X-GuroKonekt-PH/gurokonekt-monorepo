@@ -1,5 +1,6 @@
 import {
   ModalDialogService,
+  registerElement,
   bootstrapApplication,
   provideNativeScriptHttpClient,
   provideNativeScriptNgZone,
@@ -10,6 +11,9 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { withInterceptorsFromDi } from '@angular/common/http';
 import { routes } from './app.routes';
 import { AppComponent } from './app.component';
+
+// Inline SVG (icons, badge art), used by gk-icon and gk-badge-hex.
+registerElement('SVGView', () => require('@nativescript-community/ui-svg').SVGView);
 
 /**
  * Disable zone by setting this to true

@@ -1,14 +1,54 @@
 import { Routes } from '@angular/router';
-import { RoleSelectionComponent } from './features/auth/register/role-selection/role-selection.component';
-import { RegistrationFormComponent } from './features/auth/register/registration-form/registration-form.component';
+import { entryGuard, profileSetupGuard, signedInGuard, signedOutGuard } from './core/auth/auth.guards';
+import { ActivateAccountComponent } from './features/account/activate-account/activate-account.component';
+import { LoginComponent } from './features/auth/login/login.component';
 import { RegistrationConfirmationComponent } from './features/auth/register/confirmation/registration-confirmation.component';
+import { RegistrationFormComponent } from './features/auth/register/registration-form/registration-form.component';
+import { RoleSelectionComponent } from './features/auth/register/role-selection/role-selection.component';
+import { MenteeSetupComponent } from './features/profile-setup/mentee-setup.component';
+import { MentorSetupComponent } from './features/profile-setup/mentor-setup.component';
+import { SecuritySetupComponent } from './features/security-setup/security-setup.component';
+import { ShellComponent } from './features/shell/shell.component';
+import { ComingSoonTabComponent, DashboardTabComponent, ProfileTabComponent } from './features/shell/tabs.component';
+
+/** Placeholder routes for screens arriving in later phases (web route in `webPath`). */
+const comingSoon = (path: string, title: string, icon: string, webPath: string) => ({
+  path,
+  component: ComingSoonTabComponent,
+  data: { title, icon, webPath },
+});
 
 export const routes: Routes = [
-  // Registration is the first flow on mobile; redirect to login once it exists.
-  { path: '', redirectTo: '/register', pathMatch: 'full' },
-  { path: 'register', component: RoleSelectionComponent },
-  { path: 'register/mentee', component: RegistrationFormComponent, data: { role: 'mentee' } },
-  { path: 'register/mentor', component: RegistrationFormComponent, data: { role: 'mentor' } },
+  // App start: continue a saved session, else Login.
+  { path: '', pathMatch: 'full', canActivate: [entryGuard], children: [] },
+
+  // Signed out
+  { path: 'login', component: LoginComponent, canActivate: [signedOutGuard] },
+  { path: 'register', component: RoleSelectionComponent, canActivate: [signedOutGuard] },
+  { path: 'register/mentee', component: RegistrationFormComponent, data: { role: 'mentee' }, canActivate: [signedOutGuard] },
+  { path: 'register/mentor', component: RegistrationFormComponent, data: { role: 'mentor' }, canActivate: [signedOutGuard] },
   { path: 'register/:role/confirmation', component: RegistrationConfirmationComponent },
-  { path: '**', redirectTo: '/register' },
+
+  // Signed in, before the dashboard (web order: security → activation → profile setup)
+  { path: 'security-setup', component: SecuritySetupComponent, canActivate: [signedInGuard] },
+  { path: 'activate-account', component: ActivateAccountComponent, canActivate: [signedInGuard] },
+  { path: 'profile-setup/mentee', component: MenteeSetupComponent, canActivate: [profileSetupGuard] },
+  { path: 'profile-setup/mentor', component: MentorSetupComponent, canActivate: [profileSetupGuard] },
+
+  // Signed in: bottom-tab shell
+  {
+    path: 'home',
+    component: ShellComponent,
+    canActivate: [signedInGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', component: DashboardTabComponent },
+      comingSoon('find-mentors', 'Find Mentors', 'users', 'find-mentors'),
+      comingSoon('bookings', 'Bookings', 'book-open', 'booking-overview'),
+      comingSoon('availability', 'Availability', 'calendar-days', 'manage-availability'),
+      { path: 'profile', component: ProfileTabComponent },
+    ],
+  },
+
+  { path: '**', redirectTo: '' },
 ];

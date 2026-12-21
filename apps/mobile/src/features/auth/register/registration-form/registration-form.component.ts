@@ -386,8 +386,7 @@ export class RegistrationFormComponent implements OnDestroy {
   }
 
   protected openLogin(): void {
-    // Mobile log in isn't built yet; send people to the web app.
-    Utils.openUrl(`${environment.webAppUrl}/login`);
+    this.router.navigate(['/login'], { clearHistory: true, transition: { name: 'slide' } });
   }
 
   protected passwordMismatchError(): string | null {

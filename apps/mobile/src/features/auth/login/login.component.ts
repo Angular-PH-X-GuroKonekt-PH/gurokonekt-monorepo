@@ -1,0 +1,132 @@
+import { Component, NO_ERRORS_SCHEMA, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NativeScriptCommonModule, NativeScriptFormsModule, RouterExtensions } from '@nativescript/angular';
+import { Page } from '@nativescript/core';
+import { AuthApiService } from '../../../core/auth/auth-api.service';
+import { PostLoginService } from '../../../core/auth/post-login.service';
+import { GoogleAuthService, GoogleSignInUnavailableError } from '../../../core/auth/google-auth.service';
+import { RegistrationStore } from '../../../core/auth/registration.store';
+import { ScreenService } from '../../../core/layout/screen.service';
+import { AuthProviderButtonComponent } from '../../../shared/ui/auth-provider-button.component';
+import { TextFieldComponent } from '../../../shared/ui/text-field.component';
+import { ToastService } from '../../../shared/ui/toast.service';
+
+type SignInMethod = 'password' | 'google';
+
+/** Mirrors apps/web/src/app/core/auth/pages/login-page (copy, order and styling). */
+@Component({
+  selector: 'gk-login',
+  imports: [NativeScriptCommonModule, NativeScriptFormsModule, ReactiveFormsModule, TextFieldComponent, AuthProviderButtonComponent],
+  schemas: [NO_ERRORS_SCHEMA],
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.css'],
+})
+export class LoginComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(RouterExtensions);
+  private readonly authApi = inject(AuthApiService);
+  private readonly googleAuth = inject(GoogleAuthService);
+  private readonly postLogin = inject(PostLoginService);
+  private readonly registrationStore = inject(RegistrationStore);
+  private readonly toast = inject(ToastService);
+  protected readonly screen = inject(ScreenService);
+
+  protected readonly loginForm = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(1)]],
+  });
+  protected readonly controls = this.loginForm.controls;
+
+  /** The sign-in currently running. Only one may run at a time. */
+  protected readonly activeMethod = signal<SignInMethod | null>(null);
+  /** The latest sign-in error, kept on the screen as well as in a toast. */
+  protected readonly inlineError = signal<string | null>(null);
+  protected readonly isBusy = computed(() => this.activeMethod() !== null);
+
+  constructor() {
+    inject(Page).actionBarHidden = true;
+  }
+
+  protected onLayout(args: { object: { getActualSize(): { width: number; height: number } } }): void {
+    const size = args.object.getActualSize();
+    this.screen.updateFromSize(size.width, size.height);
+  }
+
+  protected async onSubmit(): Promise<void> {
+    if (this.isBusy()) return;
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    this.startAttempt('password');
+    try {
+      const { email, password } = this.loginForm.getRawValue();
+      const session = await this.authApi.login({ email: email.trim(), password });
+      await this.postLogin.signedIn(session);
+    } catch (error: any) {
+      this.showError(error?.message || 'An unexpected error occurred. Please try again.');
+    } finally {
+      this.activeMethod.set(null);
+    }
+  }
+
+  protected async signInWithGoogle(): Promise<void> {
+    if (this.isBusy()) return;
+
+    this.startAttempt('google');
+    try {
+      const idToken = await this.googleAuth.getIdToken();
+      if (!idToken) return; // cancelled
+
+      const result = await this.authApi.signInWithGoogle(idToken);
+      if (result.kind === 'signed-in') {
+        await this.postLogin.signedIn(result.session);
+        return;
+      }
+
+      // New Google account: finish registering (same as web continueAfterGoogle).
+      this.registrationStore.startGoogleRegistration(result.context);
+      this.toast.info(
+        'Choose your role and fill in a few details to finish creating your account.',
+        'Almost there!',
+      );
+      this.router.navigate(['/register'], { transition: { name: 'slide' } });
+    } catch (error: any) {
+      if (error instanceof GoogleSignInUnavailableError) {
+        this.toast.warning(error.message, 'Google sign-in unavailable');
+      } else {
+        this.showError(error?.message || 'Google sign-in failed. Please try again.');
+      }
+    } finally {
+      this.activeMethod.set(null);
+    }
+  }
+
+  protected signInWithPasskey(): void {
+    // Passkeys need the platform credential manager, which the app doesn't use yet.
+    this.toast.info(
+      'Passkey sign-in is coming to the app soon. Please sign in with your email or Google for now.',
+      'Passkey sign-in',
+    );
+  }
+
+  protected navigateToRegister(): void {
+    this.router.navigate(['/register'], { transition: { name: 'slide' } });
+  }
+
+  protected navigateToForgotPassword(): void {
+    // The forgot-password screen isn't on mobile yet.
+    this.toast.info('Password reset is coming to the app soon. Please use the GuroKonekt website for now.', 'Forgot password?');
+  }
+
+  private startAttempt(method: SignInMethod): void {
+    this.inlineError.set(null);
+    this.activeMethod.set(method);
+  }
+
+  private showError(message: string): void {
+    this.inlineError.set(message);
+    this.toast.error(message, 'Login Failed');
+  }
+}

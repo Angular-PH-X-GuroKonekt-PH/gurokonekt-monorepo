@@ -5,6 +5,7 @@
   "version": "0.0.0",
   "dependencies": {
     "@nativescript-community/ui-document-picker": "1.1.29",
+    "@nativescript-community/ui-svg": "0.2.29",
     "@nativescript/core": "*",
     "@nativescript/google-signin": "2.1.1",
     "@nativescript/imagepicker": "5.0.0"
@@ -15,5 +16,8 @@
     "@nativescript/preview-cli": "1.0.15",
     "@nativescript/tailwind": "^2.1.0",
     "tailwindcss": "^3.4.17"
+  },
+  "overrides": {
+    "@nativescript-community/ui-canvas": "4.6.57"
   }
 }

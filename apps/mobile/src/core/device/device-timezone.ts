@@ -1,5 +1,11 @@
 import { TIMEZONES } from '@gurokonekt/utils';
 
+/**
+ * NativeScript's Android V8 ships without ICU, so the `Intl` global may not exist at all.
+ * Referencing it bare throws a ReferenceError, so always go through this.
+ */
+const intl: typeof Intl | undefined = typeof Intl !== 'undefined' ? Intl : undefined;
+
 export interface TimezoneOption {
   value: string;
   label: string;
@@ -8,7 +14,7 @@ export interface TimezoneOption {
 /** The device's IANA timezone (e.g. "Asia/Manila"), falling back to native APIs, then UTC. */
 export function getDeviceTimezone(): string {
   try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zone = intl?.DateTimeFormat().resolvedOptions().timeZone;
     if (zone) return zone;
   } catch {
     // Intl may be limited on some runtimes; fall through to native.
@@ -27,8 +33,8 @@ export function getDeviceTimezone(): string {
  * Uses Intl when the runtime supports it, otherwise the shared TIMEZONES list.
  */
 export function getTimezoneOptions(): TimezoneOption[] {
-  const supportedValuesOf = (Intl as unknown as { supportedValuesOf?: (key: 'timeZone') => string[] })
-    .supportedValuesOf;
+  const supportedValuesOf = (intl as unknown as { supportedValuesOf?: (key: 'timeZone') => string[] } | undefined)
+    ?.supportedValuesOf;
 
   let values: string[] = [];
   try {
@@ -52,7 +58,8 @@ export function formatTimezoneLabel(value: string): string {
 
 function getUtcOffset(timeZone: string): string | null {
   try {
-    const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+    if (!intl) throw new Error('Intl unavailable');
+    const part = new intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
       .formatToParts(new Date())
       .find((p) => p.type === 'timeZoneName')?.value;
     if (part) return part.replace('GMT', 'UTC');

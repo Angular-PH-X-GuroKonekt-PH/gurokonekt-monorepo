@@ -1,0 +1,90 @@
+<GridLayout rows="*, auto" class="page-gradient" (layoutChanged)="onLayout($event)">
+  <ScrollView row="0" #scroll>
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 pt-8 pb-6">
+      <gk-setup-header
+        title="Complete Your Profile"
+        subtitle="Let's set up your mentee profile to get you started"
+        [tablet]="screen.isTablet()"
+      ></gk-setup-header>
+
+      <StackLayout class="my-6">
+        <gk-stepper [titles]="steps" [current]="currentStep()" [tablet]="screen.isTablet()" (stepSelected)="goTo($event)"></gk-stepper>
+      </StackLayout>
+
+      <StackLayout class="setup-card bg-white" [class.setup-card-tablet]="screen.isTablet()">
+        @if (currentStep() === 1) {
+          <gk-setup-step-heading
+            title="Tell Us About Yourself"
+            subtitle="Share a bit about who you are and upload a profile picture"
+          ></gk-setup-step-heading>
+
+          <gk-setup-avatar
+            buttonLabel="Choose Profile Picture"
+            [previewSrc]="avatar()?.source ?? null"
+            [error]="avatarError()"
+            (picked)="chooseAvatar()"
+            (removed)="removeAvatar()"
+          ></gk-setup-avatar>
+
+          <gk-setup-bio
+            [control]="bio"
+            label="Short Bio"
+            placeholder="Tell us about yourself, your background, and what you're looking to achieve through mentorship..."
+            [length]="bioLength()"
+          ></gk-setup-bio>
+        } @else {
+          <gk-setup-step-heading
+            title="Your Learning Journey"
+            subtitle="Define your goals and interests to match with the right mentors"
+          ></gk-setup-step-heading>
+
+          <gk-setup-text-list
+            [items]="learningGoals()"
+            label="Learning Goals"
+            description="What do you want to achieve? (Add at least 1, max 5)"
+            addButtonLabel="Add Goal"
+            itemLabel="goal"
+            placeholder="E.g., Learn web development fundamentals"
+            helperText="Type a goal and press Enter or click + to add another. Each goal needs at least 2 characters."
+            [max]="5"
+            (changed)="learningGoals.set($event)"
+          ></gk-setup-text-list>
+
+          <StackLayout class="mt-8">
+            <gk-setup-text-list
+              [items]="areasOfInterest()"
+              label="Areas of Interest"
+              description="What topics are you interested in? (Add at least 1, max 5)"
+              addButtonLabel="Add Interest"
+              itemLabel="interest"
+              placeholder="e.g., Machine Learning, Career Development"
+              helperText="Type an interest and press Enter or click + to add another."
+              [max]="5"
+              [suggestions]="interestOptions"
+              (changed)="areasOfInterest.set($event)"
+            ></gk-setup-text-list>
+          </StackLayout>
+
+          <StackLayout class="mt-8">
+            <gk-setup-session-types [value]="preferredSessionType()" (changed)="preferredSessionType.set($event)"></gk-setup-session-types>
+          </StackLayout>
+        }
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- Step nav pinned to the bottom, within thumb reach -->
+  <StackLayout row="1" class="setup-footer bg-white">
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-3">
+      <gk-setup-step-nav
+        [current]="currentStep()"
+        [total]="steps.length"
+        [canProceed]="canProceed()"
+        [loading]="isLoading()"
+        (back)="goTo(currentStep() - 1)"
+        (next)="goTo(currentStep() + 1)"
+        (save)="submit()"
+      ></gk-setup-step-nav>
+    </StackLayout>
+  </StackLayout>
+</GridLayout>

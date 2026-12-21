@@ -1,9 +1,13 @@
-<GridLayout rows="*, auto" class="page-gradient" (layoutChanged)="onLayout($event)">
-  <ScrollView row="0" #scroll>
+<GridLayout rows="auto, *, auto" class="page-gradient" (layoutChanged)="onLayout($event)">
+  <!-- Pinned header + stepper: stays visible while the step's fields scroll -->
+  <StackLayout row="0" class="pinned-header">
     <StackLayout
       [width]="screen.contentWidth()"
       horizontalAlignment="center"
-      class="pt-6 pb-8"
+      [class.pt-6]="screen.isTablet()"
+      [class.pb-6]="screen.isTablet()"
+      [class.pt-4]="!screen.isTablet()"
+      [class.pb-3]="!screen.isTablet()"
       [class.px-4]="!screen.isTablet()"
     >
       <gk-registration-header [title]="config.title" [subtitle]="config.subtitle" [tablet]="screen.isTablet()"></gk-registration-header>
@@ -15,7 +19,18 @@
         [tablet]="screen.isTablet()"
         (stepSelected)="goToStep($event)"
       ></gk-stepper>
+    </StackLayout>
+  </StackLayout>
 
+  <ScrollView row="1" #scroll>
+    <StackLayout
+      [width]="screen.contentWidth()"
+      horizontalAlignment="center"
+      class="pb-8"
+      [class.pt-6]="screen.isTablet()"
+      [class.pt-4]="!screen.isTablet()"
+      [class.px-4]="!screen.isTablet()"
+    >
       <!-- Form card (web: rounded-2xl p-5 → sm:rounded-3xl sm:p-10) -->
       <StackLayout class="form-card bg-white border-2 border-gray-100" [class.form-card-tablet]="screen.isTablet()">
 
@@ -409,7 +424,7 @@
   </ScrollView>
 
   <!-- Sticky step navigation -->
-  <StackLayout row="1" class="bg-white border-t border-gray-200 step-footer">
+  <StackLayout row="2" class="bg-white border-t border-gray-200 step-footer">
     <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" [class.px-4]="!screen.isTablet()">
     <gk-step-nav
       [current]="currentStep()"

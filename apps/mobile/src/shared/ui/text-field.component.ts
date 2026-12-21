@@ -1,4 +1,4 @@
-import { Component, NO_ERRORS_SCHEMA, input, signal } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, input, output, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NativeScriptCommonModule, NativeScriptFormsModule } from '@nativescript/angular';
 import { mapValidationErrorToMessage } from '@gurokonekt/utils';
@@ -15,7 +15,7 @@ export type KeyboardKind = 'datetime' | 'phone' | 'number' | 'url' | 'email' | '
   imports: [NativeScriptCommonModule, NativeScriptFormsModule, ReactiveFormsModule],
   schemas: [NO_ERRORS_SCHEMA],
   template: `
-    <StackLayout class="mb-5" [width]="width()">
+    <StackLayout [marginBottom]="marginBottom()" [width]="width()">
       <Label class="text-sm font-semibold text-gray-700 mb-2" textWrap="true">
         <FormattedString>
           <Span [text]="label()"></Span>
@@ -39,20 +39,25 @@ export type KeyboardKind = 'datetime' | 'phone' | 'number' | 'url' | 'email' | '
           autocorrect="false"
           [returnKeyType]="returnKeyType()"
           [maxLength]="maxLength()"
-          [paddingRight]="secure() ? 72 : 16"
+          [paddingRight]="secure() ? 48 : 16"
           [accessibilityLabel]="label()"
           (focus)="focused.set(true)"
           (blur)="onBlur()"
+          (returnPress)="submitted.emit()"
         ></TextField>
         @if (secure()) {
-          <Label
+          <!-- Web eye / eye-off toggle (apps/web/src/assets/icons) -->
+          <Image
             col="1"
-            [text]="revealed() ? 'Hide' : 'Show'"
-            class="text-sm font-semibold text-gray-500 px-4"
+            [src]="revealed() ? '~/assets/icons/eye-off.png' : '~/assets/icons/eye.png'"
+            width="20"
+            height="20"
+            class="mx-4"
             verticalAlignment="center"
+            accessibilityRole="button"
             [accessibilityLabel]="revealed() ? 'Hide ' + label() : 'Show ' + label()"
             (tap)="revealed.set(!revealed())"
-          ></Label>
+          ></Image>
         }
       </GridLayout>
 
@@ -78,7 +83,17 @@ export class TextFieldComponent {
   readonly keyboardType = input<KeyboardKind | undefined>(undefined);
   readonly autocapitalization = input<'none' | 'words' | 'sentences' | 'allcharacters'>('sentences');
   readonly returnKeyType = input<'done' | 'next' | 'go' | 'search' | 'send'>('next');
-  readonly maxLength = input<number | undefined>(undefined);
+  /**
+   * Character limit. Defaults to NativeScript's "no limit" (Infinity): binding
+   * undefined makes Android apply LengthFilter(0), which blocks all typing.
+   */
+  readonly maxLength = input(Number.POSITIVE_INFINITY, {
+    transform: (value: number | undefined) => value ?? Number.POSITIVE_INFINITY,
+  });
+  /** Space below the field in DIPs (web forms use mb-5; login uses mb-6 / mb-4). */
+  readonly marginBottom = input(20);
+  /** Fired when the keyboard's return key is pressed. */
+  readonly submitted = output<void>();
   /** Error shown regardless of the control's own state (e.g. a form-level mismatch). */
   readonly externalError = input<string | null>(null);
 

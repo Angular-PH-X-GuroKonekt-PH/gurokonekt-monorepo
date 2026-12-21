@@ -1,8 +1,7 @@
 import { Component, NO_ERRORS_SCHEMA, computed, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
-import { Page, Utils } from '@nativescript/core';
-import { environment } from '../../../../environments/environment';
+import { Page } from '@nativescript/core';
 import { RegistrationRole, RegistrationStore } from '../../../../core/auth/registration.store';
 import { ScreenService } from '../../../../core/layout/screen.service';
 
@@ -166,8 +165,6 @@ export class RegistrationConfirmationComponent {
   }
 
   protected backToLogin(): void {
-    // Mobile log in isn't built yet: open the web login and reset the app to the start.
-    Utils.openUrl(`${environment.webAppUrl}/login`);
-    this.router.navigate(['/register'], { clearHistory: true });
+    this.router.navigate(['/login'], { clearHistory: true });
   }
 }

@@ -1,0 +1,162 @@
+<GridLayout class="page-gradient" (layoutChanged)="onLayout($event)">
+  <ScrollView>
+    <StackLayout
+      [width]="screen.contentWidth()"
+      horizontalAlignment="center"
+      [class.py-12]="screen.isTablet()"
+      [class.py-8]="!screen.isTablet()"
+      [class.px-4]="!screen.isTablet()"
+    >
+      <!-- Logo section -->
+      <StackLayout horizontalAlignment="center" [class.mb-10]="screen.isTablet()" [class.mb-8]="!screen.isTablet()">
+        <Image
+          src="~/assets/logos/logo-light.png"
+          [width]="screen.isTablet() ? 64 : 48"
+          [height]="screen.isTablet() ? 64 : 48"
+          stretch="aspectFit"
+          horizontalAlignment="center"
+        ></Image>
+        <Label
+          horizontalAlignment="center"
+          class="font-bold"
+          [class.mt-4]="screen.isTablet()"
+          [class.mt-3]="!screen.isTablet()"
+          [class.text-3xl]="screen.isTablet()"
+          [class.text-2xl]="!screen.isTablet()"
+        >
+          <FormattedString>
+            <Span text="Guro" color="#1E3A8A"></Span>
+            <Span text="Konekt" color="#F97316"></Span>
+          </FormattedString>
+        </Label>
+      </StackLayout>
+
+      <!-- Header section -->
+      <StackLayout [class.mb-8]="screen.isTablet()" [class.mb-6]="!screen.isTablet()">
+        <Label
+          text="Welcome Back"
+          class="font-bold text-brand text-center"
+          [class.text-3xl]="screen.isTablet()"
+          [class.text-2xl]="!screen.isTablet()"
+          textWrap="true"
+        ></Label>
+        <Label
+          text="Sign in to continue your journey"
+          class="text-gray-700 text-center"
+          [class.mt-3]="screen.isTablet()"
+          [class.text-base]="screen.isTablet()"
+          [class.mt-2]="!screen.isTablet()"
+          [class.text-sm]="!screen.isTablet()"
+          textWrap="true"
+        ></Label>
+      </StackLayout>
+
+      <!-- Login form card (web: rounded-2xl p-5 → sm:rounded-3xl sm:p-8) -->
+      <StackLayout class="login-card bg-white border-2 border-gray-100" [class.login-card-tablet]="screen.isTablet()">
+        @if (inlineError(); as error) {
+          <GridLayout columns="auto, *" rows="auto" class="error-banner mb-5">
+            <Image col="0" src="~/assets/icons/alert-circle.png" width="16" height="16" verticalAlignment="top" class="mt-0.5"></Image>
+            <Label col="1" [text]="error" class="text-sm text-red-700 ml-2" textWrap="true"></Label>
+          </GridLayout>
+        }
+
+        <!-- Email -->
+        <gk-text-field
+          [control]="controls.email"
+          fieldName="email"
+          label="Email Address"
+          placeholder="your.email@example.com"
+          keyboardType="email"
+          autocapitalization="none"
+          [marginBottom]="24"
+        ></gk-text-field>
+
+        <!-- Password -->
+        <gk-text-field
+          [control]="controls.password"
+          fieldName="password"
+          label="Password"
+          placeholder="••••••••"
+          [secure]="true"
+          autocapitalization="none"
+          returnKeyType="go"
+          [marginBottom]="16"
+          (submitted)="onSubmit()"
+        ></gk-text-field>
+
+        <!-- Forgot password link -->
+        <Label
+          text="Forgot password?"
+          class="text-sm font-semibold text-orange-600 mb-8"
+          horizontalAlignment="right"
+          accessibilityRole="button"
+          (tap)="navigateToForgotPassword()"
+        ></Label>
+
+        <!-- Submit button -->
+        @if (activeMethod() === 'password') {
+          <GridLayout columns="auto, auto" rows="auto" class="btn-primary btn-busy" horizontalAlignment="stretch">
+            <StackLayout col="0" colSpan="2" orientation="horizontal" horizontalAlignment="center">
+              <ActivityIndicator busy="true" color="#ffffff" width="16" height="16" class="mr-2"></ActivityIndicator>
+              <Label text="Signing in..." class="text-white" verticalAlignment="center"></Label>
+            </StackLayout>
+          </GridLayout>
+        } @else {
+          <Button text="Sign In" class="btn-primary" [isEnabled]="!isBusy()" (tap)="onSubmit()"></Button>
+        }
+
+        <!-- Other sign-in methods -->
+        <GridLayout
+          columns="*, auto, *"
+          rows="auto"
+          [class.my-6]="screen.isTablet()"
+          [class.my-5]="!screen.isTablet()"
+        >
+          <StackLayout col="0" height="1" class="bg-gray-200" verticalAlignment="center"></StackLayout>
+          <Label
+            col="1"
+            text="or continue with"
+            class="text-gray-500 mx-3"
+            [class.text-sm]="screen.isTablet()"
+            [class.text-xs]="!screen.isTablet()"
+          ></Label>
+          <StackLayout col="2" height="1" class="bg-gray-200" verticalAlignment="center"></StackLayout>
+        </GridLayout>
+
+        <!-- Web: flex-col gap-3, max-w-[400px] -->
+        <StackLayout [width]="screen.isTablet() ? 400 : '100%'" horizontalAlignment="center">
+          <gk-auth-provider-button
+            provider="google"
+            text="Sign in with Google"
+            loadingText="Connecting to Google…"
+            [loading]="activeMethod() === 'google'"
+            [disabled]="isBusy()"
+            (pressed)="signInWithGoogle()"
+          ></gk-auth-provider-button>
+          <StackLayout height="12"></StackLayout>
+          <gk-auth-provider-button
+            provider="passkey"
+            text="Sign in with a passkey"
+            [disabled]="isBusy()"
+            (pressed)="signInWithPasskey()"
+          ></gk-auth-provider-button>
+        </StackLayout>
+
+        <!-- Register link -->
+        <Label
+          class="text-sm text-gray-600 text-center"
+          [class.mt-8]="screen.isTablet()"
+          [class.mt-6]="!screen.isTablet()"
+          textWrap="true"
+          accessibilityRole="button"
+          (tap)="navigateToRegister()"
+        >
+          <FormattedString>
+            <Span text="Don't have an account? "></Span>
+            <Span text="Create one" class="font-semibold" color="#EA580C"></Span>
+          </FormattedString>
+        </Label>
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+</GridLayout>

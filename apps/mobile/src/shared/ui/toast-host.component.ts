@@ -19,6 +19,7 @@ const STYLES: Record<ToastKind, { container: string; title: string; icon: string
       @for (toast of toasts.toasts(); track toast.id) {
         <GridLayout
           columns="auto, *"
+          rows="auto"
           class="rounded-xl border-2 p-4 mb-2 toast"
           [ngClass]="styles[toast.kind].container"
           (tap)="toasts.dismiss(toast.id)"

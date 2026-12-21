@@ -1,0 +1,192 @@
+<GridLayout class="bg-slate-50" (layoutChanged)="onLayout($event)">
+  <ScrollView>
+    <StackLayout
+      [width]="screen.contentWidth()"
+      horizontalAlignment="center"
+      class="px-4"
+      [class.py-16]="screen.isTablet()"
+      [class.py-10]="!screen.isTablet()"
+    >
+      <!-- Header -->
+      <StackLayout class="mb-8">
+        <Label
+          text="Complete your account security setup"
+          class="font-bold text-slate-900 text-center"
+          [class.text-3xl]="screen.isTablet()"
+          [class.text-2xl]="!screen.isTablet()"
+          textWrap="true"
+        ></Label>
+        <Label
+          text="Welcome to GuroKonekt! Before continuing, set up the sign-in methods your account needs. You can do them in any order."
+          class="mt-2 text-sm text-slate-500 text-center"
+          textWrap="true"
+        ></Label>
+      </StackLayout>
+
+      @if (reauthMessage(); as message) {
+        <StackLayout class="notice notice-amber mb-6">
+          <Label [text]="message" class="text-sm text-amber-900" textWrap="true"></Label>
+          <Button text="Sign in again" class="pill-button pill-amber mt-3" horizontalAlignment="left" (tap)="signOut()"></Button>
+        </StackLayout>
+      }
+
+      @if (isLoading() && !status()) {
+        <GridLayout columns="auto, *" rows="auto" class="notice notice-orange">
+          <ActivityIndicator col="0" busy="true" color="#FB923C" width="20" height="20"></ActivityIndicator>
+          <Label col="1" text="Checking your account..." class="text-sm text-orange-700 ml-3" verticalAlignment="center"></Label>
+        </GridLayout>
+      } @else if (loadFailed() && !status()) {
+        <StackLayout class="notice notice-red">
+          <Label text="We couldn't check your account." class="text-sm text-red-700" textWrap="true"></Label>
+          <Label text="Try again" class="text-sm font-semibold text-red-700 underline mt-3" (tap)="load()"></Label>
+        </StackLayout>
+      } @else if (status(); as s) {
+        <StackLayout class="list-card bg-white">
+          <!-- Email and password: always required -->
+          <StackLayout class="item">
+            <GridLayout columns="*, auto" rows="auto">
+              <StackLayout col="0" class="mr-4">
+                <Label text="Email and password" class="font-semibold text-slate-900 text-base"></Label>
+                <Label
+                  [text]="s.usernamePasswordConfigured ? 'Set up.' : 'Your account was created with Google. Add a password so you can also sign in with your email.'"
+                  class="mt-1 text-sm text-slate-500"
+                  textWrap="true"
+                ></Label>
+              </StackLayout>
+              <Label
+                col="1"
+                [text]="s.usernamePasswordConfigured ? 'Completed' : 'Required'"
+                class="chip text-xs font-semibold"
+                [class.chip-done]="s.usernamePasswordConfigured"
+                [class.chip-required]="!s.usernamePasswordConfigured"
+                verticalAlignment="top"
+              ></Label>
+            </GridLayout>
+
+            @if (!s.usernamePasswordConfigured) {
+              <StackLayout class="mt-4">
+                <gk-text-field
+                  [control]="newPassword"
+                  fieldName="newPassword"
+                  label="New password"
+                  [secure]="true"
+                  autocapitalization="none"
+                  [marginBottom]="12"
+                ></gk-text-field>
+                <gk-text-field
+                  [control]="confirmPassword"
+                  fieldName="confirmPassword"
+                  label="Confirm password"
+                  [secure]="true"
+                  autocapitalization="none"
+                  returnKeyType="done"
+                  [marginBottom]="12"
+                  (submitted)="setPassword()"
+                ></gk-text-field>
+                @if (passwordError(); as error) {
+                  <Label [text]="error" class="text-sm text-red-600 mb-3" textWrap="true"></Label>
+                }
+                <Button
+                  [text]="busy() === 'password' ? 'Saving...' : 'Set password'"
+                  class="pill-button pill-orange"
+                  horizontalAlignment="left"
+                  [isEnabled]="busy() === null"
+                  (tap)="setPassword()"
+                ></Button>
+              </StackLayout>
+            }
+          </StackLayout>
+
+          @if (s.passkeyRequired) {
+            <StackLayout class="item item-divider">
+              <GridLayout columns="*, auto" rows="auto">
+                <StackLayout col="0" class="mr-4">
+                  <Label text="Passkey" class="font-semibold text-slate-900 text-base"></Label>
+                  <Label
+                    [text]="s.passkeyConfigured ? 'Added.' : 'Register a passkey to securely access your GuroKonekt account with your fingerprint, face or screen lock.'"
+                    class="mt-1 text-sm text-slate-500"
+                    textWrap="true"
+                  ></Label>
+                </StackLayout>
+                <Label
+                  col="1"
+                  [text]="s.passkeyConfigured ? 'Completed' : 'Required'"
+                  class="chip text-xs font-semibold"
+                  [class.chip-done]="s.passkeyConfigured"
+                  [class.chip-required]="!s.passkeyConfigured"
+                  verticalAlignment="top"
+                ></Label>
+              </GridLayout>
+              @if (!s.passkeyConfigured) {
+                <!-- Web shows a "can't create passkeys" note where the browser lacks support. -->
+                <Label
+                  text="The app can't create passkeys yet. Register one on the GuroKonekt website, then come back and tap Check again."
+                  class="mt-3 text-sm text-red-600"
+                  textWrap="true"
+                ></Label>
+                <StackLayout orientation="horizontal" class="mt-4">
+                  <Button text="Open website" class="pill-button pill-orange mr-3" (tap)="openWebSetup()"></Button>
+                  <Button text="Check again" class="pill-button pill-outline" [isEnabled]="!isLoading()" (tap)="load()"></Button>
+                </StackLayout>
+              }
+            </StackLayout>
+          }
+
+          @if (s.googleIdpRequired) {
+            <StackLayout class="item item-divider">
+              <GridLayout columns="*, auto" rows="auto">
+                <StackLayout col="0" class="mr-4">
+                  <Label text="Google account" class="font-semibold text-slate-900 text-base"></Label>
+                  <Label
+                    [text]="s.googleIdpConnected ? 'Connected.' : 'Connect your Google account so you can also sign in with Google.'"
+                    class="mt-1 text-sm text-slate-500"
+                    textWrap="true"
+                  ></Label>
+                </StackLayout>
+                <Label
+                  col="1"
+                  [text]="s.googleIdpConnected ? 'Completed' : 'Required'"
+                  class="chip text-xs font-semibold"
+                  [class.chip-done]="s.googleIdpConnected"
+                  [class.chip-required]="!s.googleIdpConnected"
+                  verticalAlignment="top"
+                ></Label>
+              </GridLayout>
+              @if (!s.googleIdpConnected) {
+                <StackLayout class="mt-4">
+                  <gk-auth-provider-button
+                    provider="google"
+                    text="Continue with Google"
+                    loadingText="Connecting to Google…"
+                    [loading]="busy() === 'google'"
+                    [disabled]="busy() !== null"
+                    [width]="screen.isTablet() ? 384 : '100%'"
+                    (pressed)="connectGoogle()"
+                  ></gk-auth-provider-button>
+                </StackLayout>
+              }
+            </StackLayout>
+          }
+        </StackLayout>
+
+        <Button
+          text="Continue to GuroKonekt"
+          class="pill-button continue-button mt-6"
+          [class.continue-disabled]="!completed()"
+          [isEnabled]="completed()"
+          (tap)="continue()"
+        ></Button>
+        @if (!completed()) {
+          <Label text="Available once every required item is completed." class="mt-2 text-xs text-slate-500 text-center" textWrap="true"></Label>
+        }
+      }
+
+      <Label class="mt-8 text-sm text-slate-500 text-center" textWrap="true" accessibilityRole="button" (tap)="signOut()">
+        <FormattedString>
+          <Span text="Not you? "></Span>
+          <Span text="Sign out" class="font-semibold" color="#EA580C"></Span>
+        </FormattedString>
+      </Label>
+    </StackLayout>
+  </ScrollView>
+</GridLayout>

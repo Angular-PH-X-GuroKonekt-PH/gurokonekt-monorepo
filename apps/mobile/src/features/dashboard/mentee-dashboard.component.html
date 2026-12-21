@@ -1,0 +1,86 @@
+<ScrollView>
+  <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-5">
+    <gk-greeting-card [name]="name()" [wide]="screen.isTablet()" (findMentor)="goToTab('find-mentors')"></gk-greeting-card>
+
+    <StackLayout class="mt-6">
+      <gk-booking-widget
+        mode="upcoming"
+        [bookings]="upcomingPreview()"
+        [totalCount]="upcomingCount()"
+        [loading]="bookingsLoading()"
+        [timezone]="profile.timezone()"
+        (viewAll)="goToTab('bookings')"
+        (viewDetails)="goToTab('bookings')"
+      ></gk-booking-widget>
+    </StackLayout>
+
+    <StackLayout class="mt-6">
+      <gk-booking-widget
+        mode="history"
+        [bookings]="history()"
+        [totalCount]="history().length"
+        [loading]="bookingsLoading()"
+        [timezone]="profile.timezone()"
+        (viewAll)="goToTab('bookings')"
+        (viewDetails)="goToTab('bookings')"
+      ></gk-booking-widget>
+    </StackLayout>
+
+    <StackLayout class="mt-6">
+      <gk-achievements></gk-achievements>
+    </StackLayout>
+
+    <!-- Recommended mentors -->
+    <StackLayout class="mt-6 widget bg-white">
+      <GridLayout columns="*, auto" rows="auto" class="widget-header">
+        <StackLayout col="0">
+          <StackLayout orientation="horizontal">
+            <Label text="Recommended Mentors" class="text-lg font-bold text-blue-950" verticalAlignment="center"></Label>
+            <Label [text]="'' + (mentors()?.length ?? 0)" class="count ml-2" verticalAlignment="center"></Label>
+          </StackLayout>
+          <Label text="Mentors matched to your interests and goals." class="mt-1 text-sm text-slate-500" textWrap="true"></Label>
+        </StackLayout>
+        <GridLayout col="1" columns="auto, auto" rows="auto" verticalAlignment="top" (tap)="goToTab('find-mentors')">
+          <Label col="0" text="View all" class="text-sm font-semibold text-orange-600" verticalAlignment="center"></Label>
+          <gk-icon col="1" name="chevron-right" color="#EA580C" [size]="16"></gk-icon>
+        </GridLayout>
+      </GridLayout>
+
+      @if (mentors() === null) {
+        <StackLayout class="p-5">
+          @for (item of [1, 2]; track item) {
+            <StackLayout class="mentor-card mb-3">
+              <GridLayout columns="auto, *" rows="auto">
+                <StackLayout col="0" width="64" height="64" class="skeleton-bar"></StackLayout>
+                <StackLayout col="1" class="ml-4">
+                  <StackLayout height="14" width="60%" class="skeleton-bar" horizontalAlignment="left"></StackLayout>
+                  <StackLayout height="12" width="40%" class="skeleton-bar-light mt-2" horizontalAlignment="left"></StackLayout>
+                </StackLayout>
+              </GridLayout>
+              <StackLayout height="40" class="skeleton-bar-light mt-4"></StackLayout>
+            </StackLayout>
+          }
+        </StackLayout>
+      } @else if (mentors()!.length === 0) {
+        <StackLayout class="py-10 px-5" horizontalAlignment="center">
+          <GridLayout width="48" height="48" class="empty-icon" horizontalAlignment="center">
+            <gk-icon name="users" color="#F97316" [size]="24"></gk-icon>
+          </GridLayout>
+          <Label text="No mentor recommendations yet" class="mt-4 text-sm font-bold text-blue-950 text-center"></Label>
+          <Label text="Browse all mentors to find someone who matches your learning goals." class="mt-1 text-xs text-slate-500 text-center" textWrap="true"></Label>
+        </StackLayout>
+      } @else {
+        <!-- Carousel: swipe horizontally (web shows arrows/dots on large screens) -->
+        <ScrollView orientation="horizontal" scrollBarIndicatorVisible="false">
+          <StackLayout orientation="horizontal" class="p-5">
+            @for (mentor of mentors(); track mentor.id) {
+              <StackLayout [width]="screen.isTablet() ? 320 : 280" class="mr-4">
+                <gk-mentor-recommended-card [mentor]="mentor" (open)="openMentor($event)"></gk-mentor-recommended-card>
+              </StackLayout>
+            }
+          </StackLayout>
+        </ScrollView>
+      }
+    </StackLayout>
+  </StackLayout>
+</ScrollView>

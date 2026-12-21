@@ -1,0 +1,96 @@
+<GridLayout class="page-gradient" (layoutChanged)="onLayout($event)">
+  <ScrollView>
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-8">
+      <!-- Header -->
+      <Image src="~/assets/logos/logo-light.png" width="48" height="48" stretch="aspectFit" horizontalAlignment="center"></Image>
+      <Label horizontalAlignment="center" class="text-2xl font-bold mt-3 mb-6">
+        <FormattedString>
+          <Span text="Guro" color="#1E3A8A"></Span>
+          <Span text="Konekt" color="#F97316"></Span>
+        </FormattedString>
+      </Label>
+      <Label
+        text="Reactivate your account"
+        class="font-bold text-brand text-center"
+        [class.text-3xl]="!screen.isTablet()"
+        [class.text-4xl]="screen.isTablet()"
+        textWrap="true"
+      ></Label>
+      <Label
+        text="Tell us why you are returning so we can restore your access."
+        class="mt-2 mb-6 text-sm text-gray-700 text-center"
+        textWrap="true"
+      ></Label>
+
+      <!-- Card -->
+      <StackLayout class="card bg-white">
+        @if (isLoading()) {
+          <StackLayout class="py-8" horizontalAlignment="center">
+            <ActivityIndicator busy="true" color="#F97316" width="32" height="32"></ActivityIndicator>
+            <Label text="Loading your account..." class="text-sm text-slate-600 text-center mt-3"></Label>
+          </StackLayout>
+        } @else if (activationRequestSubmitted()) {
+          <StackLayout horizontalAlignment="center">
+            <GridLayout width="48" height="48" class="icon-circle" horizontalAlignment="center">
+              <gk-icon name="check-mark" color="#EA580C" [size]="24"></gk-icon>
+            </GridLayout>
+            <Label text="Request submitted" class="mt-4 text-xl font-semibold text-slate-900 text-center"></Label>
+            <Label
+              text="Your activation request is waiting for admin approval. We will restore your access once it is approved."
+              class="mt-2 text-sm text-slate-600 text-center"
+              textWrap="true"
+            ></Label>
+          </StackLayout>
+        } @else {
+          @if (profile(); as currentProfile) {
+            <GridLayout columns="auto, *" rows="auto" class="profile-row mb-6">
+              @if (currentProfile.avatarUrl) {
+                <Image col="0" [src]="currentProfile.avatarUrl" width="48" height="48" class="avatar" stretch="aspectFill"></Image>
+              } @else {
+                <Label col="0" [text]="initials()" class="initials text-sm font-semibold"></Label>
+              }
+              <StackLayout col="1" class="ml-3" verticalAlignment="center">
+                <Label [text]="currentProfile.fullName" class="font-semibold text-slate-900"></Label>
+                <Label [text]="currentProfile.email" class="text-sm text-slate-500"></Label>
+              </StackLayout>
+            </GridLayout>
+          }
+
+          <Label text="Activate your account" class="text-lg font-semibold text-slate-900"></Label>
+          <Label
+            [text]="'Your account is inactive. Please provide a reason before continuing.' + (isMentor() ? ' An admin will review your request.' : '')"
+            class="mt-2 text-sm text-slate-600"
+            textWrap="true"
+          ></Label>
+
+          @if (rejectionNote()) {
+            <StackLayout class="notice-amber mt-4">
+              <Label text="Your last request was not approved" class="text-sm font-semibold text-amber-900" textWrap="true"></Label>
+              <Label [text]="rejectionNote()" class="mt-1 text-sm text-amber-900" textWrap="true"></Label>
+              <Label text="You can submit a new request below." class="mt-1 text-sm text-amber-900" textWrap="true"></Label>
+            </StackLayout>
+          }
+          @if (errorMessage()) {
+            <Label [text]="errorMessage()" class="notice-red mt-4 text-sm text-red-700" textWrap="true"></Label>
+          }
+
+          <Label text="Reason for activation" class="mt-5 text-sm font-semibold text-slate-700"></Label>
+          <TextView
+            class="reason mt-2 text-sm text-slate-900"
+            hint="Explain why you want to activate your account"
+            [text]="activationReason()"
+            (textChange)="activationReason.set($event.value)"
+          ></TextView>
+
+          <Button
+            [text]="isActivating() ? 'Processing...' : 'Activate account'"
+            class="action action-primary mt-5"
+            [isEnabled]="!isActivating()"
+            (tap)="activateAccount()"
+          ></Button>
+          <Button text="Sign out" class="action action-outline mt-3" (tap)="signOut()"></Button>
+        }
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+</GridLayout>

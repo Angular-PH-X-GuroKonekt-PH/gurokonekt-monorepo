@@ -25,6 +25,7 @@
     "@commitlint/config-conventional": "^20.0.0",
     "@eslint/js": "^9.8.0",
     "@nativescript/nx": "^22.0.0",
+    "@nativescript/preview-cli": "1.0.15",
     "@nativescript/tailwind": "^2.1.0",
     "@nativescript/types": "~9.0.0",
     "@nativescript/webpack": "~5.0.0",

@@ -1,0 +1,97 @@
+<GridLayout rows="*, auto" class="page-gradient" (layoutChanged)="onLayout($event)">
+  <ScrollView row="0" #scroll>
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 pt-8 pb-6">
+      <gk-setup-header
+        title="Complete Your Mentor Profile"
+        subtitle="Set up your public mentor profile to access your mentor dashboard"
+        [tablet]="screen.isTablet()"
+      ></gk-setup-header>
+
+      <StackLayout class="my-6">
+        <gk-stepper [titles]="steps" [current]="currentStep()" [tablet]="screen.isTablet()" (stepSelected)="goTo($event)"></gk-stepper>
+      </StackLayout>
+
+      <StackLayout class="setup-card bg-white" [class.setup-card-tablet]="screen.isTablet()">
+        @switch (currentStep()) {
+          @case (1) {
+            <gk-setup-step-heading
+              title="Build Your Mentor Presence"
+              subtitle="Add your professional bio and profile photo"
+            ></gk-setup-step-heading>
+
+            <gk-setup-avatar
+              buttonLabel="Upload Profile Picture"
+              [previewSrc]="avatar()?.source ?? null"
+              [error]="avatarError()"
+              (picked)="chooseAvatar()"
+              (removed)="removeAvatar()"
+            ></gk-setup-avatar>
+
+            <gk-setup-bio
+              [control]="bio"
+              label="Professional Bio"
+              placeholder="Introduce your experience, mentorship approach, and what mentees can expect from your sessions."
+              [length]="bioLength()"
+            ></gk-setup-bio>
+          }
+          @case (2) {
+            <gk-setup-step-heading
+              title="Topics and Skills"
+              subtitle="Choose mentorship topics and list additional skills you can teach"
+            ></gk-setup-step-heading>
+
+            <gk-setup-text-list
+              [items]="areasOfExpertise()"
+              label="Areas of Expertise"
+              description="What can you mentor others in? (Add at least 1, max 10)"
+              addButtonLabel="Add Expertise"
+              itemLabel="area"
+              placeholder="e.g., Web Development, Cloud Architecture"
+              helperText="Type an area and press Enter or click + to add another."
+              [max]="10"
+              [suggestions]="expertiseOptions"
+              (changed)="areasOfExpertise.set($event)"
+            ></gk-setup-text-list>
+
+            <StackLayout class="mt-8">
+              <gk-setup-text-list
+                [items]="skills()"
+                label="Additional Skills"
+                description="Add specific skills you can mentor (max 8)"
+                addButtonLabel="Add Skill"
+                itemLabel="skill"
+                placeholder="E.g., CV review, React architecture, interview coaching"
+                helperText="Type a skill and press Enter or click + to add another. Each skill needs at least 2 characters."
+                [max]="8"
+                [required]="false"
+                (changed)="skills.set($event)"
+              ></gk-setup-text-list>
+            </StackLayout>
+          }
+          @default {
+            <gk-setup-step-heading
+              title="Set Weekly Availability"
+              subtitle="Define when mentees can book sessions with you"
+            ></gk-setup-step-heading>
+
+            <gk-weekly-availability [value]="availability()" (changed)="availability.set($event)"></gk-weekly-availability>
+          }
+        }
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <StackLayout row="1" class="setup-footer bg-white">
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-3">
+      <gk-setup-step-nav
+        [current]="currentStep()"
+        [total]="steps.length"
+        [canProceed]="canProceed()"
+        [loading]="isLoading()"
+        (back)="goTo(currentStep() - 1)"
+        (next)="goTo(currentStep() + 1)"
+        (save)="submit()"
+      ></gk-setup-step-nav>
+    </StackLayout>
+  </StackLayout>
+</GridLayout>

@@ -35,6 +35,19 @@ module.exports = {
       fontFamily: {
         sans: ['Inter-Regular', 'Inter'],
       },
+      // Size only, no line-height: NativeScript treats line-height as *extra* spacing
+      // between lines, so Tailwind's defaults (e.g. text-sm → 1.25rem) leave big gaps
+      // in wrapped text. Set lineHeight explicitly on a Label when needed.
+      fontSize: {
+        xs: '0.75rem',
+        sm: '0.875rem',
+        base: '1rem',
+        lg: '1.125rem',
+        xl: '1.25rem',
+        '2xl': '1.5rem',
+        '3xl': '1.875rem',
+        '4xl': '2.25rem',
+      },
       borderRadius: {
         '4xl': '32px',
       },

@@ -7,7 +7,7 @@ import { NativeScriptCommonModule } from '@nativescript/angular';
   imports: [NativeScriptCommonModule],
   schemas: [NO_ERRORS_SCHEMA],
   template: `
-    <StackLayout class="mb-6">
+    <StackLayout [class.mb-6]="tablet()" [class.mb-3]="!tablet()">
       <Label horizontalAlignment="center" [class.text-2xl]="!tablet()" [class.text-3xl]="tablet()" class="font-bold">
         <FormattedString>
           <Span text="Guro" color="#1E3A8A"></Span>

@@ -3,8 +3,10 @@ import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angula
 import { Page } from '@nativescript/core';
 import { GoogleAuthService, GoogleSignInUnavailableError } from '../../../../core/auth/google-auth.service';
 import { AuthApiService } from '../../../../core/auth/auth-api.service';
+import { PostLoginService } from '../../../../core/auth/post-login.service';
 import { RegistrationRole, RegistrationStore } from '../../../../core/auth/registration.store';
 import { ScreenService } from '../../../../core/layout/screen.service';
+import { AuthProviderButtonComponent } from '../../../../shared/ui/auth-provider-button.component';
 import { ToastService } from '../../../../shared/ui/toast.service';
 
 interface RoleCard {
@@ -13,6 +15,7 @@ interface RoleCard {
   title: string;
   description: string;
   bullets: string[];
+  /** Same heroicon as the web card (app-icon), pre-rendered to PNG. */
   icon: string;
 }
 
@@ -29,7 +32,7 @@ const ROLE_CARDS: RoleCard[] = [
       'View mentor availability and schedule meetings',
       'Manage your upcoming mentorship sessions',
     ],
-    icon: '📖',
+    icon: '~/assets/icons/book-open.png',
   },
   {
     role: 'mentor',
@@ -42,13 +45,13 @@ const ROLE_CARDS: RoleCard[] = [
       'Manage your mentorship session calendar',
       'Connect with mentees through scheduled sessions',
     ],
-    icon: '👥',
+    icon: '~/assets/icons/user-group.png',
   },
 ];
 
 @Component({
   selector: 'gk-role-selection',
-  imports: [NativeScriptCommonModule],
+  imports: [NativeScriptCommonModule, AuthProviderButtonComponent],
   schemas: [NO_ERRORS_SCHEMA],
   templateUrl: './role-selection.component.html',
   styleUrls: ['./role-selection.component.css'],
@@ -58,6 +61,7 @@ export class RoleSelectionComponent {
   private readonly googleAuth = inject(GoogleAuthService);
   private readonly authApi = inject(AuthApiService);
   private readonly toast = inject(ToastService);
+  private readonly postLogin = inject(PostLoginService);
   protected readonly store = inject(RegistrationStore);
   protected readonly screen = inject(ScreenService);
 
@@ -98,8 +102,8 @@ export class RoleSelectionComponent {
 
       const result = await this.authApi.signInWithGoogle(idToken);
       if (result.kind === 'signed-in') {
-        // Mobile sign-in isn't built yet; the account already exists.
-        this.toast.info('You already have a GuroKonekt account. Please log in instead.', 'Welcome back!');
+        // The account already exists: sign in, same as the web continueAfterGoogle.
+        await this.postLogin.signedIn(result.session);
         return;
       }
 
