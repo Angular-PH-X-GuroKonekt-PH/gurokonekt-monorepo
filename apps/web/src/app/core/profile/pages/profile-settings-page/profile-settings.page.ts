@@ -63,6 +63,12 @@ export class ProfileSettingsPage {
       icon: 'pencil-square',
     },
     {
+      route: `/${APP_ROUTES.SETTINGS_ACHIEVEMENTS}`,
+      label: 'Achievements',
+      description: 'Badges you have earned',
+      icon: 'star',
+    },
+    {
       route: `/${APP_ROUTES.SETTINGS_SIGN_IN_METHODS}`,
       label: 'Sign-in methods',
       description: 'Password, Google & passkeys',

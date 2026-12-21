@@ -1,0 +1,17 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { badgeArtFor } from './badge-art';
+
+let nextGradientId = 0;
+
+@Component({
+  selector: 'gk-badge-hex',
+  templateUrl: './badge-hex.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'inline-flex shrink-0' },
+})
+export class BadgeHex {
+  readonly code = input.required<string>();
+
+  protected readonly gradientId = `badge-hex-${++nextGradientId}`;
+  protected readonly art = computed(() => badgeArtFor(this.code()));
+}

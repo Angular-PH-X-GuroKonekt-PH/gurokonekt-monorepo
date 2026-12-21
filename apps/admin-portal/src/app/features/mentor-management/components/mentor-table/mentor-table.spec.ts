@@ -1,10 +1,12 @@
 // mentor-table.spec.ts
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { MentorTableComponent } from './mentor-table';
 import {
   MentorListItem,
+  MentorDetail,
   MentorManagementService,
 } from '../../services/mentor-management.service';
 import { ToastService } from '../../../../shared/services/toast.service';
@@ -42,6 +44,16 @@ const mockService = {
   setFeatured: vi.fn(() => of({ data: null })),
 };
 
+const linkedMentorId = { current: null as string | null };
+
+const mockRoute = {
+  snapshot: {
+    queryParamMap: {
+      get: (key: string) => (key === 'mentorId' ? linkedMentorId.current : null),
+    },
+  },
+};
+
 const mockToast = {
   success: vi.fn(),
   error: vi.fn(),
@@ -52,6 +64,7 @@ const mockToast = {
 describe('MentorTableComponent — featured toggle', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    linkedMentorId.current = null;
     mockService.getMentors.mockReturnValue(of(mockPaginatedResponse));
     mockService.setFeatured.mockReturnValue(of({ data: null }));
 
@@ -60,6 +73,7 @@ describe('MentorTableComponent — featured toggle', () => {
       providers: [
         { provide: MentorManagementService, useValue: mockService },
         { provide: ToastService, useValue: mockToast },
+        { provide: ActivatedRoute, useValue: mockRoute },
       ],
     }).compileComponents();
   });
@@ -235,5 +249,69 @@ describe('MentorTableComponent — featured toggle', () => {
 
       expect(instance.page()).toBe(1);
     });
+  });
+});
+
+describe('MentorTableComponent — email review link', () => {
+  const mentorId = '11111111-1111-4111-8111-111111111111';
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    linkedMentorId.current = null;
+    mockService.getMentors.mockReturnValue(of(mockPaginatedResponse));
+
+    await TestBed.configureTestingModule({
+      imports: [MentorTableComponent],
+      providers: [
+        { provide: MentorManagementService, useValue: mockService },
+        { provide: ToastService, useValue: mockToast },
+        { provide: ActivatedRoute, useValue: mockRoute },
+      ],
+    }).compileComponents();
+  });
+
+  function createComponent(): Record<string, any> {
+    const fixture = TestBed.createComponent(MentorTableComponent);
+    fixture.detectChanges();
+    return fixture.componentInstance as unknown as Record<string, any>;
+  }
+
+  it('opens the mentor profile from the mentorId query and filters the table to them', () => {
+    linkedMentorId.current = mentorId;
+    const detail = {
+      id: mentorId,
+      firstName: 'Juan',
+      middleName: null,
+      lastName: 'Dela Cruz',
+      email: 'juan@example.com',
+      status: 'pending_approval',
+      isMentorApproved: false,
+      isMentorProfileComplete: false,
+      isProfileComplete: false,
+      createdAt: '2026-10-29T02:30:00.000Z',
+      avatarUrl: null,
+      phoneNumber: null,
+      country: 'PH',
+      language: 'en',
+      timezone: 'Asia/Manila',
+      mentorProfile: { isFeatured: false, featuredAt: null },
+      documentAttachments: [],
+    } as MentorDetail;
+    mockService.getMentor.mockReturnValue(of({ status: 'success', data: detail }));
+
+    const instance = createComponent();
+
+    expect(mockService.getMentor).toHaveBeenCalledWith(mentorId);
+    expect(instance.showViewModal()).toBe(true);
+    expect(instance.viewingMentor().email).toBe('juan@example.com');
+    expect(instance.search()).toBe('juan@example.com');
+  });
+
+  it('ignores a mentorId that is not an id', () => {
+    linkedMentorId.current = 'not-an-id';
+
+    createComponent();
+
+    expect(mockService.getMentor).not.toHaveBeenCalled();
   });
 });

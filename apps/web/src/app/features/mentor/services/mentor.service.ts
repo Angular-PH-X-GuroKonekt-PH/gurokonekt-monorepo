@@ -7,10 +7,15 @@ import {
   UserStatus,
   UserFlatInterface,
 } from '@gurokonekt/models/interfaces/user/user.model';
+import { FeaturedBadgeInterface } from '@gurokonekt/models/interfaces/badge/badge.model';
 import { MentorProfileDetailInterface } from '@gurokonekt/models/interfaces/search/search.model';
 import { catchError, map, Observable, of } from 'rxjs';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { buildApiUrl } from '../../../shared/utils/api.util';
+
+export type PublicMentorProfile = MentorProfileInterface & {
+  featuredBadges: FeaturedBadgeInterface[];
+};
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +25,7 @@ export class MentorService {
 
   getMentorProfileById(
     mentorId: string
-  ): Observable<MentorProfileInterface | null> {
+  ): Observable<PublicMentorProfile | null> {
     return this.http
       .get<ApiResponse<MentorProfileDetailInterface>>(
         buildApiUrl(`/search/mentor/${mentorId}`)
@@ -39,7 +44,7 @@ export class MentorService {
 
   private mapMentorDetailToMentorProfile(
     mentor: MentorProfileDetailInterface
-  ): MentorProfileInterface {
+  ): PublicMentorProfile {
     const avatar = mentor.user.avatarAttachments[0];
 
     return {
@@ -58,6 +63,7 @@ export class MentorService {
         : [],
       updatedAt: String(mentor.updatedAt),
       updatedBy: this.buildFallbackUpdatedBy(),
+      featuredBadges: mentor.featuredBadges ?? [],
       user: {
         id: mentor.user.id,
         firstName: mentor.user.firstName,

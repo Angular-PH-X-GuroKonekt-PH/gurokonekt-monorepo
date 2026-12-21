@@ -67,6 +67,22 @@ export const API_RESPONSE = {
       code: 200,
       message: 'Google has been disconnected from your account.',
     },
+    AUTH_SETUP_STATUS: {
+      code: 200,
+      message: 'Sign-in setup status retrieved successfully',
+    },
+    PASSWORD_SET: {
+      code: 200,
+      message: 'Password set. You can now sign in with your email and password.',
+    },
+    AUTH_SETTINGS_RETRIEVED: {
+      code: 200,
+      message: 'Authentication settings retrieved successfully',
+    },
+    AUTH_SETTINGS_UPDATED: {
+      code: 200,
+      message: 'Authentication settings saved. They apply to every account right away.',
+    },
     SIGN_WITH_GOOGLE_REGISTRATION_REQUIRED: {
       code: 200,
       message: 'Finish creating your GuroKonekt account to continue.',
@@ -474,6 +490,12 @@ export const API_RESPONSE = {
       code: 200,
       message: 'Inquiries retrieved successfully',
     },
+    GET_MY_BADGES: { code: 200, message: 'Achievements retrieved successfully' },
+    UPDATE_FEATURED_BADGES: { code: 200, message: 'Featured badges updated successfully' },
+    ADMIN_GET_BADGES: { code: 200, message: 'Badges retrieved successfully' },
+    ADMIN_UPDATE_BADGE: { code: 200, message: 'Badge updated successfully' },
+    ADMIN_AWARD_BADGE: { code: 201, message: 'Badge awarded successfully' },
+    ADMIN_EVALUATE_BADGES: { code: 200, message: 'Badge progress re-evaluated successfully' },
   },
   ERROR: {
     /**
@@ -609,6 +631,30 @@ export const API_RESPONSE = {
     SIGN_IN_METHOD_REAUTH_REQUIRED: {
       code: 403,
       message: 'For your security, please sign in again to change how you sign in.',
+    },
+    AUTH_SETUP_REQUIRED: {
+      code: 403,
+      message: 'Finish setting up how you sign in before using GuroKonekt.',
+    },
+    AUTH_SETUP_STATUS: {
+      code: 500,
+      message: "We couldn't check your sign-in setup. Please try again.",
+    },
+    PASSWORD_ALREADY_SET: {
+      code: 409,
+      message: 'This account already has a password. Use "Forgot password?" to change it.',
+    },
+    PASSWORD_SET: {
+      code: 500,
+      message: "We couldn't set your password. Please try again.",
+    },
+    AUTH_SETTINGS_RETRIEVED: {
+      code: 500,
+      message: 'Failed to retrieve authentication settings',
+    },
+    AUTH_SETTINGS_UPDATED: {
+      code: 500,
+      message: 'Failed to save authentication settings',
     },
     SIGNIN_MENTOR_PENDING_REVIEW: {
       code: 403,
@@ -1243,6 +1289,20 @@ export const API_RESPONSE = {
     RECAPTCHA_NOT_CONFIGURED: {
       code: 500,
       message: 'Verification is not configured on this server.',
+    },
+    GET_MY_BADGES: { code: 500, message: 'Failed to retrieve achievements' },
+    UPDATE_FEATURED_BADGES: { code: 500, message: 'Failed to update featured badges' },
+    ADMIN_GET_BADGES: { code: 500, message: 'Failed to retrieve badges' },
+    ADMIN_UPDATE_BADGE: { code: 500, message: 'Failed to update badge' },
+    ADMIN_AWARD_BADGE: { code: 500, message: 'Failed to award badge' },
+    ADMIN_EVALUATE_BADGES: { code: 500, message: 'Failed to re-evaluate badge progress' },
+    BADGE_NOT_FOUND: { code: 404, message: 'Badge not found' },
+    BADGE_NOT_UNLOCKED: { code: 400, message: 'Only badges you have unlocked can be featured' },
+    BADGE_NOT_SPECIAL: { code: 400, message: 'Only active special badges can be awarded by an admin' },
+    BADGE_ALREADY_AWARDED: { code: 409, message: 'This user already has this badge' },
+    BADGE_REQUIREMENT_UNSUPPORTED: {
+      code: 400,
+      message: 'This requirement type cannot be tracked yet, so the badge cannot be enabled',
     },
   },
 };

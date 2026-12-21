@@ -1,0 +1,89 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+  <div class="w-full max-w-lg rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="award-badge-title">
+    <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div class="flex items-center gap-3">
+        <gk-badge-hex [code]="badge().code" />
+        <h2 id="award-badge-title" class="text-lg font-semibold text-gray-900">Award {{ badge().name }}</h2>
+      </div>
+      <button type="button" class="text-gray-400 hover:text-gray-600" (click)="close()" [disabled]="awarding()">
+        <span class="sr-only">Close</span>
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-4 px-6 py-4">
+      <p class="text-sm text-gray-600">
+        Search for a mentor or mentee. The badge unlocks immediately, and the award date is recorded.
+      </p>
+
+      <form (ngSubmit)="searchNow()">
+        <label for="award-user-search" class="mb-1 block text-sm font-medium text-gray-700">User</label>
+        <div class="flex gap-2">
+          <input
+            id="award-user-search"
+            type="search"
+            name="userSearch"
+            [ngModel]="query()"
+            (ngModelChange)="onQueryInput($event)"
+            placeholder="Name or email"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-orange-400 focus:outline-none focus:ring-1 focus:ring-orange-400"
+          />
+          <button type="submit" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Search
+          </button>
+        </div>
+      </form>
+
+      @if (searching()) {
+        <p class="text-sm text-gray-500">Searching...</p>
+      } @else if (searchError()) {
+        <p class="text-sm text-red-600">{{ searchError() }}</p>
+      } @else if (query().trim().length >= 2 && users().length === 0) {
+        <p class="text-sm text-gray-500">No mentors or mentees match that search.</p>
+      } @else if (users().length > 0) {
+        <ul class="max-h-52 overflow-y-auto rounded-lg border border-gray-200">
+          @for (user of users(); track user.id) {
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-orange-50"
+                [class.bg-orange-50]="selectedUser()?.id === user.id"
+                (click)="selectUser(user)"
+              >
+                <span>
+                  <span class="font-medium text-gray-900">{{ user.firstName }} {{ user.lastName }}</span>
+                  <span class="block text-xs text-gray-500">{{ user.email }}</span>
+                </span>
+                <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium capitalize text-gray-600">
+                  {{ user.role }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (awardError()) {
+        <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          {{ awardError() }}
+        </div>
+      }
+    </div>
+
+    <div class="flex justify-end gap-2 border-t border-gray-200 px-6 py-4">
+      <button type="button" class="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50" (click)="close()" [disabled]="awarding()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-300"
+        (click)="confirm()"
+        [disabled]="!selectedUser() || awarding()"
+      >
+        {{ awarding() ? 'Awarding...' : 'Award badge' }}
+      </button>
+    </div>
+  </div>
+</div>
