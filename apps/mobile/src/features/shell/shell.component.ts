@@ -9,6 +9,8 @@ import { NotificationService } from '../../core/notifications/notification.servi
 import { ProfileService } from '../../core/profile/profile.service';
 import { IconComponent } from '../../shared/ui/icon.component';
 import { NotificationsSheetComponent } from '../notifications/notifications-sheet.component';
+import { TimezonePromptComponent } from '../../shared/ui/timezone-prompt.component';
+import { UserTimezoneService } from '../../core/profile/user-timezone.service';
 
 export interface ShellTab {
   path: string;
@@ -36,7 +38,7 @@ const MENTOR_TABS: ShellTab[] = [
  */
 @Component({
   selector: 'gk-shell',
-  imports: [NativeScriptCommonModule, RouterOutlet, IconComponent],
+  imports: [NativeScriptCommonModule, RouterOutlet, IconComponent, TimezonePromptComponent],
   schemas: [NO_ERRORS_SCHEMA],
   template: `
     <GridLayout rows="auto, *, auto" class="bg-gray-50" (layoutChanged)="onLayout($event)">
@@ -100,6 +102,13 @@ const MENTOR_TABS: ShellTab[] = [
           </StackLayout>
         }
       </GridLayout>
+
+      <!-- Web timezone-mismatch dialog -->
+      @if (timezone.shouldPrompt()) {
+        <GridLayout row="0" rowSpan="3">
+          <gk-timezone-prompt></gk-timezone-prompt>
+        </GridLayout>
+      }
     </GridLayout>
   `,
   styles: [
@@ -159,6 +168,7 @@ export class ShellComponent implements OnInit {
   private readonly vcr = inject(ViewContainerRef);
   protected readonly profile = inject(ProfileService);
   protected readonly notifications = inject(NotificationService);
+  protected readonly timezone = inject(UserTimezoneService);
   protected readonly screen = inject(ScreenService);
 
   protected readonly isMentor = computed(() => this.sessionStore.session()?.user.role?.toLowerCase() === 'mentor');
