@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import type { UserAuthenticationStatusInterface } from '@gurokonekt/models/interfaces/auth-requirements/auth-requirements.model';
 import { API_ENDPOINTS, ApiClient, ApiError, ApiResponse, isApiError } from '../api/api-client';
 import { AuthSessionStore } from '../auth/auth-session';
+import { SignInMethodsService } from '../auth/sign-in-methods.service';
 
 export type SecuritySetupResult =
   | { status: 'done'; message: string }
@@ -18,6 +19,7 @@ export type SecuritySetupResult =
 export class SecuritySetupService {
   private readonly api = inject(ApiClient);
   private readonly sessionStore = inject(AuthSessionStore);
+  private readonly signInMethods = inject(SignInMethodsService);
 
   readonly status = signal<UserAuthenticationStatusInterface | null>(null);
 
@@ -51,28 +53,11 @@ export class SecuritySetupService {
     }
   }
 
-  /** Links Google to this account. Supabase returns new tokens, which replace the stored ones. */
+  /** Links Google to this account (shared with Settings → Sign-in methods). */
   async connectGoogle(idToken: string): Promise<SecuritySetupResult> {
-    const session = this.sessionStore.session();
-    try {
-      const result = await this.api.postJson<
-        ApiResponse<{ session: { accessToken: string; refreshToken: string } | null }>
-      >(
-        API_ENDPOINTS.signInMethods.google,
-        { idToken, refreshToken: session?.refreshToken ?? '' },
-        { auth: true },
-      );
-      const tokens = result.data?.session;
-      const current = this.sessionStore.session(); // may have been refreshed meanwhile
-      if (current && tokens) {
-        this.sessionStore.save({ ...current, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
-      }
-      return { status: 'done', message: result.message || 'Google is now connected.' };
-    } catch (error) {
-      return toResult(error, 'Something went wrong. Please try again.');
-    }
+    const result = await this.signInMethods.connectGoogle(idToken);
+    return result.status === 'done' ? { status: 'done', message: result.message } : result;
   }
-
 }
 
 function toResult(error: unknown, fallback: string): SecuritySetupResult {

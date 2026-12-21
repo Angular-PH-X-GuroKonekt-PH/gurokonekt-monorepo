@@ -50,14 +50,16 @@ export class ProfileSetupService {
     return this.send(userId, fields, avatar, 'Failed to update mentor profile');
   }
 
-  private async send(userId: string, fields: Array<[string, string]>, avatar: PickedDocument, fallback: string) {
+  /** Setup always sends a photo; Settings → Edit Profile only when a new one was picked. */
+  async send(userId: string, fields: Array<[string, string]>, avatar: PickedDocument | null, fallback: string) {
     let response: ApiResponse<unknown>;
+    const files = avatar
+      ? [{ field: 'avatar', filename: avatar.name, mimeType: avatar.type, bytes: readDocumentBytes(avatar) }]
+      : [];
     try {
       response = await this.api.patchMultipart<ApiResponse<unknown>>(
         API_ENDPOINTS.user.profile(userId),
-        buildMultipart(fields, [
-          { field: 'avatar', filename: avatar.name, mimeType: avatar.type, bytes: readDocumentBytes(avatar) },
-        ]),
+        buildMultipart(fields, files),
         { auth: true },
       );
     } catch (error) {

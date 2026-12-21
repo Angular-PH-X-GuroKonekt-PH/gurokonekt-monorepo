@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import type { UserAvailabilityInterface } from '@gurokonekt/models/interfaces/user/user.model';
 import { API_ENDPOINTS, ApiClient, ApiResponse } from '../api/api-client';
 import { AuthSessionStore } from '../auth/auth-session';
 import { getDeviceTimezone } from '../device/device-timezone';
@@ -16,8 +17,32 @@ export interface UserProfile {
   timezone?: string | null;
   role?: string;
   status?: string;
+  fullName?: string;
+  phoneNumber?: string | null;
+  country?: string | null;
+  language?: string | null;
   avatarAttachments?: AvatarAttachmentLike[] | AvatarAttachmentLike | null;
-  user?: { avatarAttachments?: AvatarAttachmentLike[] | AvatarAttachmentLike | null };
+  user?: {
+    avatarAttachments?: AvatarAttachmentLike[] | AvatarAttachmentLike | null;
+    phoneNumber?: string | null;
+    country?: string | null;
+    timezone?: string | null;
+    language?: string | null;
+  };
+  menteeProfile?: {
+    bio?: string | null;
+    learningGoals?: string[] | null;
+    areasOfInterest?: string[] | null;
+    preferredSessionType?: string[] | string | null;
+  } | null;
+  mentorProfile?: {
+    bio?: string | null;
+    yearsOfExperience?: number | null;
+    linkedInUrl?: string | null;
+    skills?: string[] | null;
+    areasOfExpertise?: string[] | null;
+    availability?: UserAvailabilityInterface[] | null;
+  } | null;
 }
 
 /** Port of the web resolveAvatarPublicUrl: the last attachment wins (legacy uploads). */

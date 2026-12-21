@@ -14,11 +14,13 @@ import { MenteeSetupComponent } from './features/profile-setup/mentee-setup.comp
 import { MentorSetupComponent } from './features/profile-setup/mentor-setup.component';
 import { SecuritySetupComponent } from './features/security-setup/security-setup.component';
 import { ShellComponent } from './features/shell/shell.component';
-import {
-  BookingsTabComponent,
-  DashboardTabComponent,
-  ProfileTabComponent,
-} from './features/shell/tabs.component';
+import { SettingsAchievementsComponent } from './features/settings/achievements-page.component';
+import { EditProfileComponent } from './features/settings/edit-profile.component';
+import { SettingsOverviewComponent } from './features/settings/overview.component';
+import { PasskeysComponent } from './features/settings/passkeys.component';
+import { SettingsHubComponent } from './features/settings/settings-hub.component';
+import { SignInMethodsComponent } from './features/settings/sign-in-methods.component';
+import { BookingsTabComponent, DashboardTabComponent } from './features/shell/tabs.component';
 
 export const routes: Routes = [
   // App start: continue a saved session, else Login.
@@ -48,9 +50,16 @@ export const routes: Routes = [
       { path: 'find-mentors', component: FindMentorsComponent },
       { path: 'bookings', component: BookingsTabComponent },
       { path: 'availability', component: ManageAvailabilityComponent },
-      { path: 'profile', component: ProfileTabComponent },
+      { path: 'profile', component: SettingsHubComponent },
     ],
   },
+
+  // Profile Settings sections (web /settings/*), pushed over the tabs
+  { path: 'settings/overview', component: SettingsOverviewComponent, canActivate: [signedInGuard] },
+  { path: 'settings/edit', component: EditProfileComponent, canActivate: [signedInGuard] },
+  { path: 'settings/achievements', component: SettingsAchievementsComponent, canActivate: [signedInGuard] },
+  { path: 'settings/sign-in-methods', component: SignInMethodsComponent, canActivate: [signedInGuard] },
+  { path: 'settings/passkeys', component: PasskeysComponent, canActivate: [signedInGuard] },
 
   // Booking Details (both roles), pushed over the tabs
   { path: 'booking/:bookingId', component: BookingDetailsComponent, canActivate: [signedInGuard] },

@@ -23,7 +23,12 @@ export const API_ENDPOINTS = {
     securitySetupPassword: '/auth/security-setup/password',
   },
   signInMethods: {
+    list: '/auth/sign-in-methods',
     google: '/auth/sign-in-methods/google',
+  },
+  passkeys: {
+    list: '/auth/passkeys',
+    byId: (id: string) => `/auth/passkeys/${id}`,
   },
   user: {
     // The web profile service hard-codes these two paths too.
@@ -31,6 +36,7 @@ export const API_ENDPOINTS = {
     dashboard: (userId: string) => `/user/${userId}/dashboard`,
     activationRequest: (userId: string) => `/user/${userId}/activation-request`,
     activate: (userId: string) => `/user/${userId}/activate`,
+    deactivateInitiate: (userId: string) => `/user/${userId}/deactivate/initiate`,
     availabilitySlots: (userId: string) => `/user/${userId}/availability/slots`,
     availability: (userId: string) => `/user/${userId}/availability`,
     availabilitySlot: (userId: string) => `/user/${userId}/availability/slot`,

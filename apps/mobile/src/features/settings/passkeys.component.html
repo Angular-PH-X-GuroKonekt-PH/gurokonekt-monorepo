@@ -1,0 +1,141 @@
+<GridLayout rows="auto, *" class="bg-gray-50">
+  <gk-settings-top-bar row="0" title="Passkeys"></gk-settings-top-bar>
+  <ScrollView row="1">
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-5">
+      <Label text="Passkeys" class="section-heading"></Label>
+      <Label
+        text="Sign in with your fingerprint, face, screen lock or password manager instead of a password. Your passkeys stay on your devices; GuroKonekt never sees them."
+        class="section-sub"
+        textWrap="true"
+      ></Label>
+
+      <!-- Adding needs the platform credential manager: done on the website for now -->
+      <GridLayout columns="auto, auto" rows="auto" class="add-button mt-4" horizontalAlignment="left" (tap)="addOnWeb()">
+        <gk-icon col="0" name="plus" color="#ffffff" [size]="16"></gk-icon>
+        <Label col="1" [text]="count() ? 'Add another passkey' : 'Add a passkey'" class="add-text ml-2" verticalAlignment="center"></Label>
+      </GridLayout>
+      <Label text="Passkeys are added on the GuroKonekt website for now." class="mt-2 text-xs text-slate-500" textWrap="true"></Label>
+
+      @if (reauthMessage()) {
+        <StackLayout class="banner banner-amber mt-5">
+          <Label [text]="reauthMessage()" class="text-sm text-amber-900" textWrap="true"></Label>
+          <Button text="Sign in again" class="btn btn-amber mt-3" horizontalAlignment="left" (tap)="signInAgain()"></Button>
+        </StackLayout>
+      }
+
+      @if (loading()) {
+        <GridLayout columns="auto, *" rows="auto" class="mt-5">
+          <ActivityIndicator col="0" busy="true" color="#F97316" width="20" height="20"></ActivityIndicator>
+          <Label col="1" text="Loading your passkeys..." class="ml-2 text-sm text-slate-500" verticalAlignment="center"></Label>
+        </GridLayout>
+      } @else if (loadFailed()) {
+        <StackLayout class="banner banner-red mt-5">
+          <Label text="We couldn't load your passkeys." class="text-sm text-red-700" textWrap="true"></Label>
+          <Label text="Try again" class="text-action mt-2" (tap)="load()"></Label>
+        </StackLayout>
+      } @else {
+        <!-- Status strip -->
+        @if (count()) {
+          <GridLayout columns="auto, *" rows="auto" class="banner banner-emerald mt-5">
+            <gk-icon col="0" name="check-mark-circle" color="#059669" [size]="20" verticalAlignment="top"></gk-icon>
+            <Label col="1" class="ml-2 text-sm text-emerald-900" textWrap="true">
+              <FormattedString>
+                <Span text="Passkey sign-in is set up. " fontWeight="600"></Span>
+                <Span [text]="'You have ' + count() + (count() === 1 ? ' passkey.' : ' passkeys.')"></Span>
+              </FormattedString>
+            </Label>
+          </GridLayout>
+        } @else {
+          <GridLayout columns="auto, *" rows="auto" class="banner banner-amber mt-5">
+            <gk-icon col="0" name="alert-info" color="#D97706" [size]="20" verticalAlignment="top"></gk-icon>
+            <Label col="1" class="ml-2 text-sm text-amber-900" textWrap="true">
+              <FormattedString>
+                <Span text="No passkeys yet. " fontWeight="600"></Span>
+                <Span text="Add one to sign in faster and more securely."></Span>
+              </FormattedString>
+            </Label>
+          </GridLayout>
+        }
+
+        @if (count()) {
+          <StackLayout class="s-card mt-4">
+            @for (passkey of passkeys(); track passkey.id; let last = $last) {
+              <StackLayout class="row" [class.row-last]="last">
+                <GridLayout columns="auto, *" rows="auto">
+                  <GridLayout col="0" class="row-icon" verticalAlignment="top">
+                    <gk-icon name="locked-closed" color="#475569" [size]="20"></gk-icon>
+                  </GridLayout>
+                  <StackLayout col="1" class="ml-3">
+                    @if (renamingId() === passkey.id) {
+                      <TextField
+                        class="input"
+                        hint="Passkey name"
+                        accessibilityLabel="Passkey name"
+                        [text]="renameValue()"
+                        [maxLength]="nameMax"
+                        returnKeyType="done"
+                        (textChange)="renameValue.set($event.value)"
+                        (returnPress)="saveRename(passkey)"
+                      ></TextField>
+                      <GridLayout columns="auto, 8, auto" rows="auto" class="mt-2" horizontalAlignment="left">
+                        <Button
+                          col="0"
+                          text="Save"
+                          class="btn btn-primary"
+                          [isEnabled]="busyId() !== passkey.id && !!renameValue().trim()"
+                          (tap)="saveRename(passkey)"
+                        ></Button>
+                        <Button col="2" text="Cancel" class="btn btn-secondary" (tap)="cancelRename()"></Button>
+                      </GridLayout>
+                    } @else {
+                      <Label [text]="passkey.name" class="row-title" textWrap="true"></Label>
+                    }
+                    <Label
+                      [text]="isSynced(passkey) ? 'Synced across devices' : 'This device only'"
+                      class="pill mt-2"
+                      [class.pill-blue]="isSynced(passkey)"
+                      [class.pill-off]="!isSynced(passkey)"
+                      horizontalAlignment="left"
+                    ></Label>
+                    <Label [text]="added(passkey) + ' · ' + lastUsed(passkey)" class="row-sub mt-2" textWrap="true"></Label>
+
+                    @if (renamingId() !== passkey.id && removingId() !== passkey.id) {
+                      <GridLayout columns="auto, auto, 20, auto, auto" rows="auto" class="mt-3" horizontalAlignment="left">
+                        <gk-icon col="0" name="pencil" color="#475569" [size]="14"></gk-icon>
+                        <Label col="1" text="Rename" class="action-text ml-1" [accessibilityLabel]="'Rename ' + passkey.name" (tap)="startRename(passkey)"></Label>
+                        <gk-icon col="3" name="trash" color="#DC2626" [size]="14"></gk-icon>
+                        <Label col="4" text="Remove" class="text-danger ml-1" [accessibilityLabel]="'Remove ' + passkey.name" (tap)="askRemove(passkey)"></Label>
+                      </GridLayout>
+                    }
+
+                    @if (removingId() === passkey.id) {
+                      <StackLayout class="banner banner-red mt-3">
+                        <Label class="text-sm text-red-800" textWrap="true">
+                          <FormattedString>
+                            <Span text="Remove "></Span>
+                            <Span [text]="passkey.name" fontWeight="700"></Span>
+                            <Span text="? You won't be able to sign in with it anymore."></Span>
+                          </FormattedString>
+                        </Label>
+                        <GridLayout columns="auto, 8, auto" rows="auto" class="mt-3" horizontalAlignment="left">
+                          <Button
+                            col="0"
+                            [text]="busyId() === passkey.id ? 'Removing...' : 'Remove'"
+                            class="btn btn-danger"
+                            [isEnabled]="busyId() !== passkey.id"
+                            (tap)="remove(passkey)"
+                          ></Button>
+                          <Button col="2" text="Keep it" class="btn btn-secondary" (tap)="removingId.set(null)"></Button>
+                        </GridLayout>
+                      </StackLayout>
+                    }
+                  </StackLayout>
+                </GridLayout>
+              </StackLayout>
+            }
+          </StackLayout>
+        }
+      }
+    </StackLayout>
+  </ScrollView>
+</GridLayout>

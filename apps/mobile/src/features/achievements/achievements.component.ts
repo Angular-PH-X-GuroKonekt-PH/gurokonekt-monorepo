@@ -1,4 +1,4 @@
-import { Component, NO_ERRORS_SCHEMA, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, OnInit, computed, inject, input, signal } from '@angular/core';
 import { NativeScriptCommonModule } from '@nativescript/angular';
 import { BadgeCategory, UserAchievementsInterface, UserBadgeInterface } from '@gurokonekt/models/interfaces/badge/badge.model';
 import { API_ENDPOINTS, ApiClient, ApiResponse, isApiError } from '../../core/api/api-client';
@@ -23,6 +23,9 @@ export class AchievementsComponent implements OnInit {
   private readonly sessionStore = inject(AuthSessionStore);
   private readonly profile = inject(ProfileService);
   private readonly toast = inject(ToastService);
+
+  /** Settings page variant (web [embedded]="true"). */
+  readonly embedded = input(false);
 
   protected readonly achievements = signal<UserAchievementsInterface | null>(null);
   protected readonly isLoading = signal(false);

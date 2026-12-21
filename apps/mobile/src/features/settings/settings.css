@@ -1,0 +1,186 @@
+/* Shared by the Settings screens (web profile-settings sections). */
+.topbar {
+  padding: 8 12;
+  border-bottom-width: 1;
+  border-bottom-color: #f3f4f6;
+}
+.s-card {
+  border-radius: 16;
+  border-width: 1;
+  border-color: #e2e8f0;
+  background-color: #ffffff;
+}
+.s-card-pad {
+  padding: 20;
+}
+.section-heading {
+  font-size: 22;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #0f172a;
+}
+.section-sub {
+  margin-top: 4;
+  font-size: 14;
+  color: #64748b;
+}
+.group-title {
+  font-size: 16;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #0f172a;
+}
+.eyebrow {
+  font-size: 11;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.08;
+}
+.value {
+  margin-top: 6;
+  font-size: 16;
+  font-family: 'Inter-Medium', 'Inter';
+  font-weight: 500;
+  color: #0f172a;
+}
+.row {
+  padding: 14 16;
+  border-bottom-width: 1;
+  border-bottom-color: #f1f5f9;
+}
+.row-last {
+  border-bottom-width: 0;
+}
+.row-icon {
+  width: 36;
+  height: 36;
+  border-radius: 10;
+  background-color: #f1f5f9;
+}
+.row-title {
+  font-size: 15;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #0f172a;
+}
+.row-sub {
+  margin-top: 2;
+  font-size: 13;
+  color: #64748b;
+}
+.pill {
+  border-radius: 999;
+  padding: 3 10;
+  font-size: 12;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.pill-on {
+  background-color: #d1fae5;
+  color: #047857;
+}
+.pill-off {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+.pill-blue {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+.pill-orange {
+  background-color: #ffedd5;
+  color: #9a3412;
+}
+.banner {
+  border-radius: 12;
+  border-width: 1;
+  padding: 12 14;
+}
+.banner-amber {
+  border-color: #fde68a;
+  background-color: #fffbeb;
+}
+.banner-red {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+.banner-emerald {
+  border-color: #a7f3d0;
+  background-color: #ecfdf5;
+}
+.btn {
+  border-radius: 10;
+  min-height: 44;
+  padding: 0 16;
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.btn-primary {
+  background-color: #f97316;
+  color: #ffffff;
+}
+.btn-secondary {
+  background-color: #ffffff;
+  border-width: 1;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+.btn-danger {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+.btn-amber {
+  background-color: #d97706;
+  color: #ffffff;
+}
+.btn-disabled {
+  opacity: 0.6;
+}
+.text-action {
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #ea580c;
+}
+.text-danger {
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #dc2626;
+}
+.input {
+  border-radius: 8;
+  border-width: 2;
+  border-color: #e5e7eb;
+  padding: 10 14;
+  background-color: #ffffff;
+  font-size: 15;
+  color: #111827;
+}
+.google-letter {
+  font-size: 17;
+  font-family: 'Inter-Bold', 'Inter';
+  font-weight: 700;
+  color: #4285f4;
+  text-align: center;
+  vertical-align: middle;
+}
+.add-button {
+  border-radius: 999;
+  padding: 10 18;
+  background-color: #f97316;
+}
+.add-text {
+  color: #ffffff;
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+}
+.action-text {
+  font-size: 14;
+  font-family: 'Inter-SemiBold', 'Inter';
+  font-weight: 600;
+  color: #475569;
+}

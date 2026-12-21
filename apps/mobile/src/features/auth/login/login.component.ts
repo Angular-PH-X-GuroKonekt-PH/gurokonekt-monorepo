@@ -1,7 +1,8 @@
 import { Component, NO_ERRORS_SCHEMA, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NativeScriptCommonModule, NativeScriptFormsModule, RouterExtensions } from '@nativescript/angular';
-import { Page } from '@nativescript/core';
+import { Page, Utils } from '@nativescript/core';
+import { environment } from '../../../environments/environment';
 import { AuthApiService } from '../../../core/auth/auth-api.service';
 import { PostLoginService } from '../../../core/auth/post-login.service';
 import { GoogleAuthService, GoogleSignInUnavailableError } from '../../../core/auth/google-auth.service';
@@ -116,8 +117,9 @@ export class LoginComponent {
   }
 
   protected navigateToForgotPassword(): void {
-    // The forgot-password screen isn't on mobile yet.
-    this.toast.info('Password reset is coming to the app soon. Please use the GuroKonekt website for now.', 'Forgot password?');
+    // Resets finish on the website: the API builds the emailed link from the request's
+    // Origin, which the app doesn't send, so the request is made there too.
+    Utils.openUrl(`${environment.webAppUrl}/forgot-password`);
   }
 
   private startAttempt(method: SignInMethod): void {

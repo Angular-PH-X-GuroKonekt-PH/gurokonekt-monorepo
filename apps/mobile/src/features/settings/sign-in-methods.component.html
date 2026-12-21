@@ -1,0 +1,119 @@
+<GridLayout rows="auto, *" class="bg-gray-50">
+  <gk-settings-top-bar row="0" title="Sign-in methods"></gk-settings-top-bar>
+  <ScrollView row="1">
+    <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-5">
+      <Label text="Sign-in methods" class="section-heading"></Label>
+      <Label text="Choose how you sign in to GuroKonekt. All of these open the same account." class="section-sub" textWrap="true"></Label>
+
+      @if (reauthMessage()) {
+        <StackLayout class="banner banner-amber mt-5">
+          <Label [text]="reauthMessage()" class="text-sm text-amber-900" textWrap="true"></Label>
+          <Button text="Sign in again" class="btn btn-amber mt-3" horizontalAlignment="left" (tap)="signInAgain()"></Button>
+        </StackLayout>
+      }
+
+      @if (loading()) {
+        <GridLayout columns="auto, *" rows="auto" class="mt-5">
+          <ActivityIndicator col="0" busy="true" color="#F97316" width="20" height="20"></ActivityIndicator>
+          <Label col="1" text="Loading your sign-in methods..." class="ml-2 text-sm text-slate-500" verticalAlignment="center"></Label>
+        </GridLayout>
+      } @else if (loadFailed()) {
+        <StackLayout class="banner banner-red mt-5">
+          <Label text="We couldn't load your sign-in methods." class="text-sm text-red-700" textWrap="true"></Label>
+          <Label text="Try again" class="text-action mt-2" (tap)="load()"></Label>
+        </StackLayout>
+      } @else if (methods(); as m) {
+        <StackLayout class="s-card mt-5">
+          <!-- Email and password -->
+          <GridLayout columns="auto, *, auto" rows="auto" class="row">
+            <GridLayout col="0" class="row-icon" verticalAlignment="top">
+              <gk-icon name="envelope" color="#475569" [size]="20"></gk-icon>
+            </GridLayout>
+            <StackLayout col="1" class="ml-3">
+              <Label text="Email and password" class="row-title"></Label>
+              <Label
+                [text]="m.password ? 'Set up. You can sign in with your email and password.' : 'No password yet. Use &quot;Forgot password?&quot; on the login page to set one.'"
+                class="row-sub"
+                textWrap="true"
+              ></Label>
+            </StackLayout>
+            <Label
+              col="2"
+              [text]="m.password ? 'On' : 'Off'"
+              class="pill ml-2"
+              [class.pill-on]="m.password"
+              [class.pill-off]="!m.password"
+              verticalAlignment="top"
+            ></Label>
+          </GridLayout>
+
+          <!-- Google -->
+          <StackLayout class="row">
+            <GridLayout columns="auto, *, auto" rows="auto">
+              <GridLayout col="0" class="row-icon" verticalAlignment="top">
+                <Label text="G" class="google-letter"></Label>
+              </GridLayout>
+              <StackLayout col="1" class="ml-3">
+                <Label text="Google" class="row-title"></Label>
+                <Label
+                  [text]="m.google.connected ? 'Connected as ' + (m.google.email || '') : 'Not connected. Connect it to sign in with &quot;Continue with Google&quot;.'"
+                  class="row-sub"
+                  textWrap="true"
+                ></Label>
+              </StackLayout>
+              @if (m.google.connected && !confirmingDisconnect()) {
+                <Label col="2" text="Disconnect" class="text-danger ml-2" verticalAlignment="top" (tap)="confirmingDisconnect.set(true)"></Label>
+              }
+            </GridLayout>
+
+            @if (!m.google.connected && googleAvailable) {
+              <StackLayout class="mt-3">
+                <gk-auth-provider-button
+                  provider="google"
+                  text="Continue with Google"
+                  loadingText="Connecting to Google…"
+                  [loading]="busy() === 'connect'"
+                  [disabled]="busy() !== null"
+                  (pressed)="connectGoogle()"
+                ></gk-auth-provider-button>
+              </StackLayout>
+            }
+
+            @if (m.google.connected && confirmingDisconnect()) {
+              <StackLayout class="banner banner-red mt-3">
+                <Label class="text-sm text-red-800" textWrap="true">
+                  <FormattedString>
+                    <Span text="Disconnect Google?" fontWeight="600"></Span>
+                    <Span [text]="m.password ? ' You\'ll sign in with your email and password instead.' : ''"></Span>
+                  </FormattedString>
+                </Label>
+                <GridLayout columns="auto, 8, auto" rows="auto" class="mt-3" horizontalAlignment="left">
+                  <Button
+                    col="0"
+                    [text]="busy() === 'disconnect' ? 'Disconnecting...' : 'Disconnect'"
+                    class="btn btn-danger"
+                    [isEnabled]="busy() === null"
+                    (tap)="disconnectGoogle()"
+                  ></Button>
+                  <Button col="2" text="Keep it" class="btn btn-secondary" [isEnabled]="busy() === null" (tap)="confirmingDisconnect.set(false)"></Button>
+                </GridLayout>
+              </StackLayout>
+            }
+          </StackLayout>
+
+          <!-- Passkeys -->
+          <GridLayout columns="auto, *, auto" rows="auto" class="row row-last" (tap)="openPasskeys()">
+            <GridLayout col="0" class="row-icon" verticalAlignment="top">
+              <gk-icon name="locked-closed" color="#475569" [size]="20"></gk-icon>
+            </GridLayout>
+            <StackLayout col="1" class="ml-3">
+              <Label text="Passkeys" class="row-title"></Label>
+              <Label [text]="passkeyText(m.passkeys)" class="row-sub" textWrap="true"></Label>
+            </StackLayout>
+            <Label col="2" [text]="m.passkeys ? 'Manage' : 'Add a passkey'" class="text-action ml-2" verticalAlignment="top"></Label>
+          </GridLayout>
+        </StackLayout>
+      }
+    </StackLayout>
+  </ScrollView>
+</GridLayout>

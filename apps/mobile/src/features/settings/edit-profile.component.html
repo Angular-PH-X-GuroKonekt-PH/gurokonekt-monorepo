@@ -1,0 +1,226 @@
+<GridLayout rows="auto, *, auto" class="bg-gray-50">
+  <gk-settings-top-bar row="0" title="Edit Profile"></gk-settings-top-bar>
+
+  @if (loading()) {
+    <StackLayout row="1" verticalAlignment="center" horizontalAlignment="center">
+      <ActivityIndicator busy="true" color="#F97316" width="40" height="40"></ActivityIndicator>
+      <Label text="Loading your profile..." class="mt-3 text-sm text-slate-500 text-center"></Label>
+    </StackLayout>
+  } @else {
+    <ScrollView row="1">
+      <StackLayout [width]="screen.contentWidth()" horizontalAlignment="center" class="px-4 py-5">
+        <Label text="Edit Profile" class="section-heading"></Label>
+        <Label text="Update your profile details and picture" class="section-sub" textWrap="true"></Label>
+
+        <!-- Profile Picture -->
+        <StackLayout class="s-card s-card-pad mt-5">
+          <Label text="Profile Picture" class="block-title mb-4"></Label>
+          <gk-setup-avatar
+            buttonLabel="Upload Picture"
+            helperText="JPG, JPEG, or PNG • Max 5MB"
+            [required]="false"
+            [previewIsNew]="!!newAvatar()"
+            [previewSrc]="previewSrc()"
+            [error]="avatarError()"
+            (picked)="chooseAvatar()"
+            (removed)="removeAvatar()"
+          ></gk-setup-avatar>
+        </StackLayout>
+
+        <!-- Personal Information -->
+        <StackLayout class="s-card s-card-pad mt-4">
+          <Label text="Personal Information" class="block-title mb-4"></Label>
+          <gk-setup-bio
+            [control]="bio"
+            label="Short Bio"
+            placeholder="Tell us about yourself (50-500 characters)"
+            [showCounter]="false"
+          ></gk-setup-bio>
+
+          <StackLayout class="mt-5">
+            <gk-text-field
+              [control]="phoneNumber"
+              fieldName="phoneNumber"
+              label="Phone Number"
+              placeholder="e.g., +639171234567"
+              keyboardType="phone"
+              [required]="true"
+            ></gk-text-field>
+          </StackLayout>
+          <gk-select-field
+            [control]="country"
+            fieldName="country"
+            label="Country"
+            placeholder="Select a country"
+            [options]="countryOptions"
+            [required]="true"
+          ></gk-select-field>
+          <gk-select-field
+            [control]="timezone"
+            fieldName="timezone"
+            label="Timezone (IANA)"
+            placeholder="Select an IANA timezone"
+            [options]="timezoneOptions()"
+            [required]="true"
+          ></gk-select-field>
+          <gk-select-field
+            [control]="language"
+            fieldName="language"
+            label="Preferred Language"
+            placeholder="Select a language"
+            [options]="languageOptions"
+          ></gk-select-field>
+
+          @if (isMentor()) {
+            <gk-text-field
+              [control]="yearsOfExperience"
+              fieldName="yearsOfExperience"
+              label="Years of Experience"
+              placeholder="e.g., 5"
+              keyboardType="integer"
+              [required]="true"
+              [externalError]="yearsError()"
+            ></gk-text-field>
+            <gk-text-field
+              [control]="linkedInUrl"
+              fieldName="linkedInUrl"
+              label="LinkedIn Profile"
+              placeholder="https://linkedin.com/in/your-profile"
+              keyboardType="url"
+              autocapitalization="none"
+              returnKeyType="done"
+              [marginBottom]="0"
+            ></gk-text-field>
+          }
+        </StackLayout>
+
+        @if (isMentor()) {
+          <!-- Expertise -->
+          <StackLayout class="s-card s-card-pad mt-4">
+            <Label text="Expertise" class="block-title mb-4"></Label>
+            <gk-setup-text-list
+              [items]="areasOfExpertise()"
+              label="Areas of Expertise"
+              description="What can you mentor others in? (Add at least 1, max 10)"
+              addButtonLabel="Add Expertise"
+              itemLabel="area"
+              placeholder="e.g., Web Development, Cloud Architecture"
+              helperText="Type an area and press Enter or click + to add another."
+              [max]="10"
+              [suggestions]="expertiseOptions"
+              (changed)="areasOfExpertise.set($event)"
+            ></gk-setup-text-list>
+            <StackLayout class="mt-8">
+              <gk-setup-text-list
+                [items]="skills()"
+                label="Additional Skills"
+                description="Add specific skills you can mentor (Max 8)"
+                addButtonLabel="Add Skill"
+                itemLabel="skill"
+                placeholder="E.g., CV review, React architecture, interview coaching"
+                helperText="Type a skill and press Enter or click + to add another."
+                [max]="8"
+                [required]="false"
+                (changed)="skills.set($event)"
+              ></gk-setup-text-list>
+            </StackLayout>
+          </StackLayout>
+
+          <!-- Availability (read-only summary) -->
+          <StackLayout class="s-card s-card-pad mt-4">
+            <Label text="Availability" class="block-title"></Label>
+            <Label text="Your weekly availability for mentee bookings" class="mt-1 text-sm text-gray-600" textWrap="true"></Label>
+            <GridLayout columns="auto, auto" rows="auto" class="availability-button mt-3" horizontalAlignment="left" (tap)="openAvailability()">
+              <gk-icon col="0" name="pencil-square" color="#ffffff" [size]="16"></gk-icon>
+              <Label col="1" text="Edit Availability" class="availability-text ml-2" verticalAlignment="center"></Label>
+            </GridLayout>
+
+            <StackLayout class="table mt-4">
+              <GridLayout columns="96, *" rows="auto" class="table-head">
+                <Label col="0" text="DAY" class="eyebrow"></Label>
+                <Label col="1" text="TIME SLOTS" class="eyebrow"></Label>
+              </GridLayout>
+              @for (day of availability(); track day.day; let last = $last) {
+                <GridLayout columns="96, *" rows="auto" class="table-row" [class.row-last]="last">
+                  <Label
+                    col="0"
+                    [text]="day.day"
+                    class="text-sm font-medium"
+                    [class.text-gray-900]="day.frames.length"
+                    [class.text-gray-400]="!day.frames.length"
+                    verticalAlignment="center"
+                  ></Label>
+                  @if (day.frames.length) {
+                    <FlexboxLayout col="1" flexWrap="wrap">
+                      @for (frame of day.frames; track $index) {
+                        <Label [text]="frame" class="slot-chip"></Label>
+                      }
+                    </FlexboxLayout>
+                  } @else {
+                    <Label col="1" text="Unavailable" class="text-sm text-gray-400" verticalAlignment="center"></Label>
+                  }
+                </GridLayout>
+              }
+            </StackLayout>
+          </StackLayout>
+        } @else {
+          <!-- Learning & Interests -->
+          <StackLayout class="s-card s-card-pad mt-4">
+            <Label text="Learning &amp; Interests" class="block-title mb-4"></Label>
+            <gk-setup-text-list
+              [items]="learningGoals()"
+              label="Learning Goals"
+              description="What do you want to achieve? (Add at least 1, max 5)"
+              addButtonLabel="Add Goal"
+              itemLabel="goal"
+              placeholder="e.g., Master TypeScript and Angular"
+              helperText="Type a goal and press Enter or click + to add another."
+              [max]="5"
+              (changed)="learningGoals.set($event)"
+            ></gk-setup-text-list>
+            <StackLayout class="mt-8">
+              <gk-setup-text-list
+                [items]="areasOfInterest()"
+                label="Areas of Interest"
+                description="What topics are you interested in? (Add at least 1, max 5)"
+                addButtonLabel="Add Interest"
+                itemLabel="interest"
+                placeholder="e.g., Machine Learning, Career Development"
+                helperText="Type an interest and press Enter or click + to add another."
+                [max]="5"
+                [suggestions]="interestOptions"
+                (changed)="areasOfInterest.set($event)"
+              ></gk-setup-text-list>
+            </StackLayout>
+          </StackLayout>
+
+          <!-- Session Preferences -->
+          <StackLayout class="s-card s-card-pad mt-4">
+            <Label text="Session Preferences" class="block-title mb-4"></Label>
+            <gk-setup-session-types
+              [value]="preferredSessionType()"
+              onlineDescription="Video/Voice calls"
+              inPersonDescription="Face-to-face meetings"
+              (changed)="preferredSessionType.set($event)"
+            ></gk-setup-session-types>
+          </StackLayout>
+        }
+      </StackLayout>
+    </ScrollView>
+
+    <!-- Actions pinned to the bottom -->
+    <StackLayout row="2" class="footer bg-white">
+      <GridLayout [width]="screen.contentWidth()" horizontalAlignment="center" columns="*, 12, *" rows="auto" class="px-4 py-3">
+        <Button col="0" text="Cancel" class="btn btn-secondary" [isEnabled]="!saving()" (tap)="cancel()"></Button>
+        <Button
+          col="2"
+          [text]="saving() ? 'Updating...' : 'Update Profile'"
+          class="btn btn-primary"
+          [class.btn-disabled]="saving()"
+          [isEnabled]="!saving()"
+          (tap)="submit()"
+        ></Button>
+      </GridLayout>
+    </StackLayout>
+  }
+</GridLayout>

@@ -1,8 +1,8 @@
-<StackLayout class="section-card bg-white">
+<StackLayout class="section-card" [class.bg-white]="!embedded()" [class.embedded]="embedded()">
   <!-- Header -->
-  <StackLayout class="section-header">
+  <StackLayout class="section-header" [class.embedded-header]="embedded()">
     <StackLayout orientation="horizontal">
-      <Label text="Achievements" class="text-lg font-bold text-blue-950" verticalAlignment="center"></Label>
+      <Label text="Achievements" class="text-lg font-bold text-blue-950" [class.embedded-title]="embedded()" verticalAlignment="center"></Label>
       @if (achievements(); as current) {
         <Label [text]="current.unlockedCount + '/' + current.totalCount" class="count-pill ml-2" verticalAlignment="center"></Label>
       }
@@ -20,7 +20,7 @@
     }
   </StackLayout>
 
-  <StackLayout class="section-body">
+  <StackLayout class="section-body" [class.embedded-body]="embedded()">
     @if (isLoading() && !achievements()) {
       @for (item of placeholders; track item) {
         <GridLayout columns="auto, *" rows="auto" class="skeleton-card mb-3">

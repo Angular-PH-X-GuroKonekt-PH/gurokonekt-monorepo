@@ -14,14 +14,14 @@ import { IconComponent } from '../../../shared/ui/icon.component';
     <StackLayout horizontalAlignment="center" class="mb-8">
       <GridLayout width="128" height="128" horizontalAlignment="center">
         @if (previewSrc()) {
-          <Image [src]="previewSrc()" width="128" height="128" class="avatar-preview" stretch="aspectFill"></Image>
+          <Image [src]="previewSrc()" width="128" height="128" class="avatar-preview" [class.avatar-current]="!previewIsNew()" stretch="aspectFill"></Image>
           <GridLayout
             width="32"
             height="32"
             class="remove-button"
             horizontalAlignment="right"
             verticalAlignment="top"
-            accessibilityLabel="Remove image preview"
+            [accessibilityLabel]="previewIsNew() ? 'Remove image preview' : 'Remove current picture'"
             (tap)="removed.emit()"
           >
             <gk-icon name="close" color="#ffffff" [size]="12"></gk-icon>
@@ -36,10 +36,12 @@ import { IconComponent } from '../../../shared/ui/icon.component';
       <GridLayout columns="auto, auto, auto" rows="auto" class="pick-button mt-4" horizontalAlignment="center" (tap)="picked.emit()">
         <gk-icon col="0" name="pencil" color="#ffffff" [size]="16"></gk-icon>
         <Label col="1" [text]="buttonLabel()" class="pick-text ml-2" verticalAlignment="center"></Label>
-        <Label col="2" text=" *" class="pick-text" color="#FECACA" verticalAlignment="center"></Label>
+        @if (required()) {
+          <Label col="2" text=" *" class="pick-text" color="#FECACA" verticalAlignment="center"></Label>
+        }
       </GridLayout>
 
-      <Label text="JPG, JPEG or PNG. Max 5MB. Required." class="text-sm text-gray-500 text-center mt-2" textWrap="true"></Label>
+      <Label [text]="helperText()" class="text-sm text-gray-500 text-center mt-2" textWrap="true"></Label>
       @if (error()) {
         <Label [text]="error()" class="text-sm text-red-600 text-center mt-1" textWrap="true"></Label>
       }
@@ -51,6 +53,9 @@ import { IconComponent } from '../../../shared/ui/icon.component';
         border-radius: 64;
         border-width: 4;
         border-color: #f97316;
+      }
+      .avatar-current {
+        border-color: #e5e7eb;
       }
       .avatar-empty {
         border-radius: 64;
@@ -81,6 +86,11 @@ export class SetupAvatarComponent {
   readonly previewSrc = input<string | null>(null);
   readonly buttonLabel = input.required<string>();
   readonly error = input<string | null>(null);
+  /** Setup wording by default; Edit Profile passes its own. */
+  readonly helperText = input('JPG, JPEG or PNG. Max 5MB. Required.');
+  readonly required = input(true);
+  /** False when showing the saved photo rather than a newly picked one (gray ring). */
+  readonly previewIsNew = input(true);
   readonly picked = output<void>();
   readonly removed = output<void>();
 }
@@ -107,7 +117,9 @@ export class SetupAvatarComponent {
         (focus)="focused.set(true)"
         (blur)="onBlur()"
       ></TextView>
-      <Label [text]="length() + ' / 500 characters (min: 50)'" class="text-sm text-gray-500 mt-2"></Label>
+      @if (showCounter()) {
+        <Label [text]="length() + ' / 500 characters (min: 50)'" class="text-sm text-gray-500 mt-2"></Label>
+      }
       @if (showError()) {
         <Label [text]="errorMessage()" class="text-sm text-red-600 mt-1" textWrap="true"></Label>
       }
@@ -138,6 +150,8 @@ export class SetupBioComponent {
   readonly placeholder = input('');
   /** Bumped by the page when the value changes, so the counter updates. */
   readonly length = input(0);
+  /** Edit Profile has no counter (web). */
+  readonly showCounter = input(true);
 
   protected readonly focused = signal(false);
 
@@ -171,7 +185,7 @@ export class SetupBioComponent {
       </Label>
       <Label text="Select one or more" class="text-sm text-gray-600 mt-1 mb-3"></Label>
       <GridLayout columns="*, 12, *" rows="auto">
-        @for (option of options; track option.value; let i = $index) {
+        @for (option of options(); track option.value; let i = $index) {
           <GridLayout
             [col]="i * 2"
             columns="auto, *, auto"
@@ -218,10 +232,14 @@ export class SetupSessionTypesComponent {
   readonly value = input.required<MenteePreferredSessionType[]>();
   readonly changed = output<MenteePreferredSessionType[]>();
 
-  protected readonly options = [
-    { value: MenteePreferredSessionType.Online, label: 'Online', description: 'Virtual sessions', icon: 'user' },
-    { value: MenteePreferredSessionType.InPerson, label: 'In-Person', description: 'Face-to-face', icon: 'map-pin' },
-  ];
+  /** Setup wording by default; Edit Profile uses "Video/Voice calls" / "Face-to-face meetings". */
+  readonly onlineDescription = input('Virtual sessions');
+  readonly inPersonDescription = input('Face-to-face');
+
+  protected readonly options = computed(() => [
+    { value: MenteePreferredSessionType.Online, label: 'Online', description: this.onlineDescription(), icon: 'user' },
+    { value: MenteePreferredSessionType.InPerson, label: 'In-Person', description: this.inPersonDescription(), icon: 'map-pin' },
+  ]);
 
   protected isSelected(value: MenteePreferredSessionType): boolean {
     return this.value().includes(value);
