@@ -58,11 +58,9 @@
             listId="learning-goal"
             label="Learning Goals"
             description="What do you want to achieve? (Add at least 1, max 5)"
-            addButtonLabel="Add Goal"
             itemSingularLabel="goal"
             [maxItems]="maxLearningGoals"
             placeholder="E.g., Learn web development fundamentals"
-            helperText="Type a goal and press Enter or click + to add another. Each goal needs at least 2 characters."
           />
 
           <app-form-array-text-list
@@ -70,12 +68,10 @@
             listId="area-of-interest"
             label="Areas of Interest"
             description="What topics are you interested in? (Add at least 1, max {{ maxAreasOfInterest }})"
-            addButtonLabel="Add Interest"
             itemSingularLabel="interest"
             [maxItems]="maxAreasOfInterest"
             [required]="true"
             placeholder="e.g., Machine Learning, Career Development"
-            helperText="Type an interest and press Enter or click + to add another."
             [suggestions]="interestSuggestions"
           />
 

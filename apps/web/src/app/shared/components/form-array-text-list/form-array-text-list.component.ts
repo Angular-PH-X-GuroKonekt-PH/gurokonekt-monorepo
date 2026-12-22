@@ -1,11 +1,17 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
 import {
-  FormArray,
-  FormBuilder,
-  FormControl,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { IconComponent } from '../icon/icon.component';
 
 export function createFormArrayTextControl(
@@ -24,31 +30,34 @@ export function createFormArrayTextControl(
 @Component({
   selector: 'app-form-array-text-list',
   standalone: true,
-  imports: [ReactiveFormsModule, IconComponent],
+  imports: [IconComponent],
   templateUrl: './form-array-text-list.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
 })
 export class FormArrayTextListComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   formArray = input.required<FormArray>();
   listId = input.required<string>();
   label = input.required<string>();
   description = input.required<string>();
-  addButtonLabel = input.required<string>();
   itemSingularLabel = input.required<string>();
   placeholder = input<string>('');
-  helperText = input<string>('');
   maxItems = input.required<number>();
   minLength = input<number>(2);
   required = input<boolean>(true);
-  /** Optional LinkedIn-style recommendations for typeahead + chips. */
+  /** Optional recommendations for typeahead and chips. */
   suggestions = input<readonly string[]>([]);
 
-  protected readonly activeRowIndex = signal<number | null>(null);
+  private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
+
+  protected readonly text = signal('');
+  private readonly editing = signal(false);
   private readonly filterQuery = signal('');
   protected readonly highlightedIndex = signal(-1);
-  /** Bumped when values change via chips/suggestions so available lists refresh. */
+  /** Bumped when values change via chips or suggestions so available lists refresh. */
   private readonly selectionVersion = signal(0);
 
   protected readonly filteredSuggestions = computed(() => {
@@ -64,130 +73,112 @@ export class FormArrayTextListComponent {
     return this.availableSuggestions().slice(0, 8);
   });
 
-  protected readonly showDropdown = computed(() => {
-    return (
-      this.activeRowIndex() !== null &&
-      this.suggestions().length > 0 &&
-      this.filteredSuggestions().length > 0
-    );
+  protected readonly canSuggestMore = computed(() => {
+    this.selectionVersion();
+    return this.filledCount() < this.maxItems();
   });
 
-  protected readonly canAddNewItem = computed(() => {
-    this.selectionVersion();
-    const array = this.formArray();
-    if (array.length >= this.maxItems()) {
+  protected readonly helperText = computed(() => {
+    const label = this.itemSingularLabel().trim();
+    const article = /^[aeiou]/i.test(label) ? 'an' : 'a';
+    const instruction = `Press Enter to add ${article} ${label}`;
+    return this.suggestions().length
+      ? `${instruction}, or choose from the options below.`
+      : `${instruction}.`;
+  });
+
+  protected readonly showDropdown = computed(() => {
+    if (!this.editing() || !this.suggestions().length || !this.filteredSuggestions().length) {
       return false;
     }
 
-    return array.controls.every(
-      (control) => String(control.value ?? '').trim().length >= this.minLength()
-    );
+    const token = this.filterQuery().trim().toLowerCase();
+    if (!token) {
+      return true;
+    }
+
+    // The token being typed is already stored on the form, so match it
+    // against the suggestion list instead of the current values.
+    return !this.suggestions().some((suggestion) => suggestion.toLowerCase() === token);
   });
 
-  private availableSuggestions(): string[] {
-    const selected = new Set(
-      (this.formArray().value as string[])
-        .map((value) => value?.trim().toLowerCase())
-        .filter((value): value is string => !!value)
-    );
+  constructor() {
+    effect((onCleanup) => {
+      const array = this.formArray();
+      const refresh = () => {
+        if (!this.editing()) {
+          this.text.set(this.joinedValues());
+        }
+        this.changeDetector.markForCheck();
+      };
+      refresh();
+      const valueChanges = array.valueChanges.subscribe(refresh);
+      const statusChanges = array.statusChanges.subscribe(() => this.changeDetector.markForCheck());
+      onCleanup(() => {
+        valueChanges.unsubscribe();
+        statusChanges.unsubscribe();
+      });
+    });
 
-    return this.suggestions().filter(
-      (suggestion) => !selected.has(suggestion.toLowerCase())
-    );
-  }
-
-  addItem(focusNew = false): void {
-    if (!this.canAddNewItem()) {
-      this.markIncompleteControlsTouched();
-      return;
-    }
-
-    const array = this.formArray();
-    array.push(createFormArrayTextControl(this.fb, this.minLength(), this.required()));
-    this.selectionVersion.update((version) => version + 1);
-
-    if (focusNew) {
-      this.focusItemInput(array.length - 1);
-    }
-  }
-
-  removeItem(index: number): void {
-    const array = this.formArray();
-    // Always keep one row so optional lists still show a place to type.
-    if (array.length <= 1) {
-      if (!this.required()) {
-        array.at(0)?.setValue('');
-        array.at(0)?.markAsPristine();
-        array.at(0)?.markAsUntouched();
-      }
-      return;
-    }
-
-    array.removeAt(index);
-    this.closeSuggestions();
-    this.selectionVersion.update((version) => version + 1);
-  }
-
-  onAddItemClick(index: number): void {
-    if (!this.canAddFromIndex(index)) {
-      return;
-    }
-
-    this.addItem(true);
-  }
-
-  onItemEnter(index: number, event: Event): void {
-    event.preventDefault();
-
-    if (this.showDropdown() && this.highlightedIndex() >= 0) {
-      const suggestion = this.filteredSuggestions()[this.highlightedIndex()];
-      if (suggestion) {
-        this.selectSuggestion(suggestion, index);
+    afterRenderEffect(() => {
+      this.text();
+      const field = this.field()?.nativeElement;
+      if (!field) {
         return;
       }
-    }
-
-    if (!this.canAddFromIndex(index)) {
-      return;
-    }
-
-    if (index === this.formArray().length - 1 && this.formArray().length < this.maxItems()) {
-      this.addItem(true);
-    }
+      field.style.height = 'auto';
+      const border = field.offsetHeight - field.clientHeight;
+      field.style.height = `${field.scrollHeight + border}px`;
+    });
   }
 
-  protected onFocus(index: number): void {
-    if (!this.suggestions().length) {
-      return;
-    }
-
-    const value = String(this.formArray().at(index)?.value ?? '');
-    this.activeRowIndex.set(index);
-    this.filterQuery.set(value);
+  protected onFocus(): void {
+    this.editing.set(true);
+    this.filterQuery.set(this.currentToken(this.text()));
     this.highlightedIndex.set(-1);
   }
 
-  protected onInput(index: number, event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.selectionVersion.update((version) => version + 1);
-
-    if (!this.suggestions().length) {
-      return;
-    }
-
-    this.activeRowIndex.set(index);
-    this.filterQuery.set(value);
+  protected onInput(event: Event): void {
+    const value = (event.target as HTMLTextAreaElement).value;
+    this.editing.set(true);
+    this.text.set(value);
+    this.syncToArray(value);
+    this.filterQuery.set(this.currentToken(value));
     this.highlightedIndex.set(-1);
   }
 
   protected onBlur(): void {
-    // Delay so suggestion mousedown can apply before the panel closes.
-    setTimeout(() => this.closeSuggestions(), 120);
+    setTimeout(() => {
+      this.editing.set(false);
+      const joined = this.joinedValues();
+      this.text.set(joined);
+      this.syncToArray(joined);
+      this.formArray().markAllAsTouched();
+      this.closeSuggestions();
+    }, 120);
   }
 
-  protected onKeydown(index: number, event: KeyboardEvent): void {
+  protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
-      this.onItemEnter(index, event);
+      event.preventDefault();
+      if (this.showDropdown() && this.highlightedIndex() >= 0) {
+        const suggestion = this.filteredSuggestions()[this.highlightedIndex()];
+        if (suggestion) {
+          this.applySuggestion(suggestion);
+        }
+        return;
+      }
+
+      const token = this.currentToken(this.text());
+      if (
+        token.length >= this.minLength() &&
+        this.filledCount() < this.maxItems() &&
+        !/,\s*$/.test(this.text())
+      ) {
+        this.text.update((value) => `${value.replace(/\s*$/, '')}, `);
+        this.filterQuery.set('');
+        this.highlightedIndex.set(-1);
+      }
       return;
     }
 
@@ -196,113 +187,137 @@ export class FormArrayTextListComponent {
     }
 
     const matches = this.filteredSuggestions();
-
-    switch (event.key) {
-      case 'ArrowDown': {
-        event.preventDefault();
-        this.activeRowIndex.set(index);
-        if (!matches.length) {
-          return;
-        }
-        this.highlightedIndex.update((current) =>
-          current < matches.length - 1 ? current + 1 : 0
-        );
-        break;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!matches.length) {
+        return;
       }
-      case 'ArrowUp': {
-        event.preventDefault();
-        if (!matches.length) {
-          return;
-        }
-        this.highlightedIndex.update((current) =>
-          current > 0 ? current - 1 : matches.length - 1
-        );
-        break;
+      this.highlightedIndex.update((current) => (current < matches.length - 1 ? current + 1 : 0));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!matches.length) {
+        return;
       }
-      case 'Escape': {
-        this.closeSuggestions();
-        break;
-      }
-      default:
-        break;
+      this.highlightedIndex.update((current) => (current > 0 ? current - 1 : matches.length - 1));
+    } else if (event.key === 'Escape') {
+      this.closeSuggestions();
     }
   }
 
-  protected selectSuggestion(suggestion: string, rowIndex: number): void {
-    const control = this.formArray().at(rowIndex);
-    if (!control) {
-      return;
+  protected applySuggestion(suggestion: string): void {
+    const parts = this.text()
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+    const token = this.currentToken(this.text());
+    if (token && parts.length > 0) {
+      parts[parts.length - 1] = suggestion;
+    } else {
+      parts.push(suggestion);
     }
 
-    control.setValue(suggestion);
-    control.markAsDirty();
-    control.markAsTouched();
+    const unique: string[] = [];
+    const seen = new Set<string>();
+    for (const part of parts) {
+      const key = part.toLowerCase();
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      unique.push(part);
+    }
+
+    const next = unique.slice(0, this.maxItems()).join(', ');
+    this.text.set(next);
+    this.syncToArray(next);
     this.closeSuggestions();
-    this.selectionVersion.update((version) => version + 1);
   }
 
-  protected applyChipSuggestion(suggestion: string): void {
-    if (this.formArray().length >= this.maxItems() && !this.hasEmptyControl()) {
+  protected invalid(): boolean {
+    return this.formArray().touched && this.formArray().invalid;
+  }
+
+  protected applyChip(suggestion: string): void {
+    if (this.isExactSelected(suggestion) || this.filledCount() >= this.maxItems()) {
       return;
     }
 
-    const emptyIndex = this.formArray().controls.findIndex(
-      (control) => !String(control.value ?? '').trim()
+    const current = this.joinedValues();
+    const next = current ? `${current}, ${suggestion}` : suggestion;
+    this.text.set(next);
+    this.syncToArray(next);
+  }
+
+  private availableSuggestions(): string[] {
+    const selected = new Set(
+      (this.formArray().value as string[])
+        .map((value) => value?.trim().toLowerCase())
+        .filter((value): value is string => !!value)
     );
 
-    if (emptyIndex >= 0) {
-      this.selectSuggestion(suggestion, emptyIndex);
-      return;
-    }
-
-    if (this.formArray().length >= this.maxItems()) {
-      return;
-    }
-
-    const control = createFormArrayTextControl(this.fb, this.minLength(), this.required());
-    control.setValue(suggestion);
-    this.formArray().push(control);
-    this.closeSuggestions();
-    this.selectionVersion.update((version) => version + 1);
+    return this.suggestions().filter((suggestion) => !selected.has(suggestion.toLowerCase()));
   }
 
-  protected hasEmptyControl(): boolean {
-    return this.formArray().controls.some(
-      (control) => !String(control.value ?? '').trim()
+  private joinedValues(): string {
+    return (this.formArray().value as string[])
+      .map((value) => String(value ?? '').trim())
+      .filter((value) => value.length > 0)
+      .join(', ');
+  }
+
+  private currentToken(value: string): string {
+    return value.split(',').pop()?.trim() ?? '';
+  }
+
+  private filledCount(): number {
+    return (this.formArray().value as string[]).filter(
+      (value) => String(value ?? '').trim().length > 0
+    ).length;
+  }
+
+  private isExactSelected(value: string): boolean {
+    const token = value.trim().toLowerCase();
+    return (this.formArray().value as string[]).some(
+      (item) => String(item ?? '').trim().toLowerCase() === token
     );
+  }
+
+  private syncToArray(raw: string): void {
+    let tokens = raw
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+
+    if (tokens.length > this.maxItems()) {
+      tokens = tokens.slice(0, this.maxItems());
+      this.text.set(tokens.join(', '));
+    }
+
+    const next = tokens.length > 0 ? tokens : [''];
+    const array = this.formArray();
+
+    while (array.length > next.length) {
+      array.removeAt(array.length - 1, { emitEvent: false });
+    }
+    while (array.length < next.length) {
+      array.push(createFormArrayTextControl(this.fb, this.minLength(), this.required()), {
+        emitEvent: false,
+      });
+    }
+
+    next.forEach((token, index) => {
+      const control = array.at(index);
+      if (control && control.value !== token) {
+        control.setValue(token, { emitEvent: false });
+      }
+    });
+
+    array.updateValueAndValidity({ emitEvent: true });
+    this.selectionVersion.update((version) => version + 1);
   }
 
   private closeSuggestions(): void {
-    this.activeRowIndex.set(null);
     this.filterQuery.set('');
     this.highlightedIndex.set(-1);
-  }
-
-  private canAddFromIndex(index: number): boolean {
-    const control = this.formArray().at(index);
-    const value = control?.value?.trim() ?? '';
-    if (!control || value.length < this.minLength()) {
-      control?.markAsTouched();
-      return false;
-    }
-
-    return this.canAddNewItem();
-  }
-
-  private markIncompleteControlsTouched(): void {
-    this.formArray().controls.forEach((control) => {
-      if (String(control.value ?? '').trim().length < this.minLength()) {
-        control.markAsTouched();
-      }
-    });
-  }
-
-  private focusItemInput(index: number): void {
-    setTimeout(() => {
-      const input = document.querySelector<HTMLInputElement>(
-        `[data-form-array-text-input="${this.listId()}-${index}"]`
-      );
-      input?.focus();
-    });
   }
 }
