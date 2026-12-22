@@ -6,7 +6,7 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.gurokonekt.mobile",
+      "package_name": "app.gurokonekt.com",
       "sha256_cert_fingerprints": [
         "41:95:ED:9E:CB:98:FC:63:5C:6E:0C:CC:E5:36:30:21:74:E6:BE:F7:10:B6:36:34:73:26:6E:EB:09:3C:9F:8C"
       ]

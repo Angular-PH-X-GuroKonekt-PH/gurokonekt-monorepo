@@ -1,7 +1,7 @@
 import { NativeScriptConfig } from '@nativescript/core';
 
 export default {
-  id: 'com.gurokonekt.mobile',
+  id: 'app.gurokonekt.com',
   appResourcesPath: 'App_Resources',
   android: {
     v8Flags: '--expose_gc',

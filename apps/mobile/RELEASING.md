@@ -37,7 +37,7 @@ keytool -genkeypair -v -keystore gurokonekt-upload.jks -alias upload \
 
 ### 2. Create the app in Play Console
 
-1. Create the app with package name `com.gurokonekt.mobile`, and keep **Play App Signing** on.
+1. Create the app with package name `app.gurokonekt.com` (already done), and keep **Play App Signing** on.
 2. Fill in the required App content forms (privacy policy, data safety, ads, target audience, content rating).
 3. In **Testing → Internal testing**, create a tester list (email addresses) and copy the opt-in link for testers.
 4. **Upload the first bundle by hand.** Play's API can't create an app's first release. Build it locally from `apps/mobile`:
@@ -80,14 +80,14 @@ Play re-signs the app with **Google's app signing key**, so store builds don't c
   python3 -c "import base64,sys; print('android:apk-key-hash:'+base64.urlsafe_b64encode(bytes.fromhex(sys.argv[1].replace(':',''))).decode().rstrip('='))" AA:BB:…
   ```
 
-- **Google Cloud → OAuth Android client** for `com.gurokonekt.mobile`: add the same SHA-256 values so Google sign-in works on Play builds.
+- **Google Cloud → OAuth Android client** for `app.gurokonekt.com`: add the same SHA-256 values so Google sign-in works on Play builds.
 
 ---
 
 ## One-time setup: iOS (when the App Store account is ready)
 
 1. **Apple developer account**
-   1. Create the App ID `com.gurokonekt.mobile` with **Associated Domains** turned on.
+   1. Create the App ID `app.gurokonekt.com` with **Associated Domains** turned on.
    2. Create an **Apple Distribution** certificate and export it as a `.p12`.
    3. Create an **App Store** provisioning profile for the app.
 2. **App Store Connect**
