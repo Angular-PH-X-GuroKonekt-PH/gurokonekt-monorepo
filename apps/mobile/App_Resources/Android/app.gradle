@@ -10,8 +10,8 @@ android {
   compileSdkVersion 34
   buildToolsVersion "34"
   defaultConfig {
-    minSdkVersion 23
-    targetSdkVersion 34
+    minSdkVersion 24 // Google Play automatic protection needs 24+
+    targetSdkVersion 35
     // CI sets these from the release tag (v1.2.0-mobile → 1.2.0) and run number; local builds keep the defaults.
     versionCode((System.getenv("GK_VERSION_CODE") ?: "10000") as int)
     versionName(System.getenv("GK_VERSION_NAME") ?: "1.0")
