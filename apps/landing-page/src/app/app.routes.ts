@@ -22,6 +22,11 @@ export const appRoutes: Route[] = [
         title: 'Terms and Conditions'
     },
     {
+        path: 'delete-account',
+        loadComponent: () => import('./components/delete-account/delete-account').then(m => m.DeleteAccount),
+        title: 'Delete Account'
+    },
+    {
         path: '',
         redirectTo: 'home',
         pathMatch: 'full'
