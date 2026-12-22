@@ -9,12 +9,36 @@
         textWrap="true"
       ></Label>
 
-      <!-- Adding needs the platform credential manager: done on the website for now -->
-      <GridLayout columns="auto, auto" rows="auto" class="add-button mt-4" horizontalAlignment="left" (tap)="addOnWeb()">
-        <gk-icon col="0" name="plus" color="#ffffff" [size]="16"></gk-icon>
-        <Label col="1" [text]="count() ? 'Add another passkey' : 'Add a passkey'" class="add-text ml-2" verticalAlignment="center"></Label>
-      </GridLayout>
-      <Label text="Passkeys are added on the GuroKonekt website for now." class="mt-2 text-xs text-slate-500" textWrap="true"></Label>
+      @if (passkeysSupported) {
+        <GridLayout
+          columns="auto, auto"
+          rows="auto"
+          class="add-button mt-4"
+          horizontalAlignment="left"
+          [opacity]="adding() ? 0.7 : 1"
+          (tap)="add()"
+        >
+          @if (adding()) {
+            <ActivityIndicator col="0" busy="true" color="#ffffff" width="16" height="16"></ActivityIndicator>
+          } @else {
+            <gk-icon col="0" name="plus" color="#ffffff" [size]="16"></gk-icon>
+          }
+          <Label
+            col="1"
+            [text]="adding() ? 'Waiting for your device...' : count() ? 'Add another passkey' : 'Add a passkey'"
+            class="add-text ml-2"
+            verticalAlignment="center"
+          ></Label>
+        </GridLayout>
+      } @else {
+        <!-- Web unsupported-browser note; this device can still add one on the website. -->
+        <Label
+          text="This device doesn't support passkeys. You can add one on the GuroKonekt website instead."
+          class="banner banner-amber mt-4 text-sm text-amber-900"
+          textWrap="true"
+        ></Label>
+        <Label text="Open website" class="text-action mt-2" (tap)="addOnWeb()"></Label>
+      }
 
       @if (reauthMessage()) {
         <StackLayout class="banner banner-amber mt-5">

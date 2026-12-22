@@ -5,6 +5,8 @@ import { Page, Utils } from '@nativescript/core';
 import { environment } from '../../environments/environment';
 import { AuthSessionStore } from '../../core/auth/auth-session';
 import { GoogleAuthService, GoogleSignInUnavailableError } from '../../core/auth/google-auth.service';
+import { passkeysSupported } from '../../core/auth/native-passkey';
+import { PasskeyService } from '../../core/auth/passkey.service';
 import { PostLoginService } from '../../core/auth/post-login.service';
 import { ScreenService } from '../../core/layout/screen.service';
 import { SecuritySetupService } from '../../core/security-setup/security-setup.service';
@@ -12,7 +14,7 @@ import { AuthProviderButtonComponent } from '../../shared/ui/auth-provider-butto
 import { TextFieldComponent } from '../../shared/ui/text-field.component';
 import { ToastService } from '../../shared/ui/toast.service';
 
-type Step = 'password' | 'google';
+type Step = 'password' | 'google' | 'passkey';
 
 /**
  * Where signed-in users land while their account is missing a sign-in method the
@@ -35,6 +37,7 @@ type Step = 'password' | 'google';
 export class SecuritySetupComponent implements OnInit {
   private readonly setup = inject(SecuritySetupService);
   private readonly googleAuth = inject(GoogleAuthService);
+  private readonly passkeys = inject(PasskeyService);
   private readonly sessionStore = inject(AuthSessionStore);
   private readonly postLogin = inject(PostLoginService);
   private readonly toast = inject(ToastService);
@@ -104,7 +107,29 @@ export class SecuritySetupComponent implements OnInit {
     }
   }
 
-  /** Passkeys need the platform credential manager, which the app doesn't use yet. */
+  /** For devices that can't create passkeys (Android 8 and older, iOS 15 and older). */
+  protected readonly passkeysSupported = passkeysSupported();
+
+  /** Web security-setup passkey step: success reloads the status; cancel is silent. */
+  protected async registerPasskey(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set('passkey');
+    const result = await this.passkeys.register();
+    this.busy.set(null);
+    switch (result.status) {
+      case 'done':
+        this.toast.success(result.message, 'Passkey added');
+        await this.load();
+        break;
+      case 'unsupported':
+        this.toast.error("This device can't create passkeys.", "Couldn't add passkey");
+        break;
+      case 'failed':
+        this.toast.error(result.message, "Couldn't add passkey");
+        break;
+    }
+  }
+
   protected openWebSetup(): void {
     Utils.openUrl(`${environment.webAppUrl}/security-setup`);
   }

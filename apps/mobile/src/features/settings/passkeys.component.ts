@@ -3,6 +3,7 @@ import { NativeScriptCommonModule, NativeScriptFormsModule } from '@nativescript
 import { Page, Utils } from '@nativescript/core';
 import type { PasskeySummaryInterface } from '@gurokonekt/models/interfaces/passkey/passkey.model';
 import { environment } from '../../environments/environment';
+import { passkeysSupported } from '../../core/auth/native-passkey';
 import { PasskeyService } from '../../core/auth/passkey.service';
 import { SessionService } from '../../core/auth/session.service';
 import { formatDate } from '../../core/device/date-format';
@@ -16,9 +17,8 @@ import { isPasskeySynced } from './settings.helpers';
 const NAME_MAX = 60;
 
 /**
- * Web passkeys-section: list, rename and remove. Creating a passkey needs the
- * platform credential manager, which the app doesn't use yet, so "Add" opens
- * the same page on the website.
+ * Web passkeys-section: add (created by the device), list, rename and remove.
+ * Devices without passkey support can add one on the website instead.
  */
 @Component({
   selector: 'gk-passkeys',
@@ -43,6 +43,8 @@ export class PasskeysComponent implements OnInit {
   protected readonly removingId = signal<string | null>(null);
   protected readonly busyId = signal<string | null>(null);
   protected readonly nameMax = NAME_MAX;
+  protected readonly adding = signal(false);
+  protected readonly passkeysSupported = passkeysSupported();
 
   protected readonly count = computed(() => this.passkeys().length);
   protected readonly isSynced = isPasskeySynced;
@@ -75,6 +77,29 @@ export class PasskeysComponent implements OnInit {
     return passkey.lastUsedAt
       ? `Last used ${formatDate(passkey.lastUsedAt, this.profile.timezone())}`
       : 'Not used to sign in yet';
+  }
+
+  /** Web passkeys-section add flow, with the device creating the passkey. */
+  protected async add(): Promise<void> {
+    if (this.adding()) return;
+    this.adding.set(true);
+    const result = await this.service.register();
+    this.adding.set(false);
+    switch (result.status) {
+      case 'done':
+        this.toast.success(result.message, 'Passkey added');
+        await this.load();
+        break;
+      case 'cancelled':
+        this.toast.info('No passkey was added.', 'Passkey setup cancelled');
+        break;
+      case 'unsupported':
+        this.toast.error("This device can't create passkeys.", "Couldn't add passkey");
+        break;
+      case 'failed':
+        this.toast.error(result.message, "Couldn't add passkey");
+        break;
+    }
   }
 
   protected addOnWeb(): void {

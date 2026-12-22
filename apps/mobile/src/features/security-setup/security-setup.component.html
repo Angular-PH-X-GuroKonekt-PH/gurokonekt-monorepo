@@ -118,16 +118,27 @@
                 ></Label>
               </GridLayout>
               @if (!s.passkeyConfigured) {
-                <!-- Web shows a "can't create passkeys" note where the browser lacks support. -->
-                <Label
-                  text="The app can't create passkeys yet. Register one on the GuroKonekt website, then come back and tap Check again."
-                  class="mt-3 text-sm text-red-600"
-                  textWrap="true"
-                ></Label>
-                <StackLayout orientation="horizontal" class="mt-4">
-                  <Button text="Open website" class="pill-button pill-orange mr-3" (tap)="openWebSetup()"></Button>
-                  <Button text="Check again" class="pill-button pill-outline" [isEnabled]="!isLoading()" (tap)="load()"></Button>
-                </StackLayout>
+                @if (passkeysSupported) {
+                  <StackLayout orientation="horizontal" class="mt-4">
+                    <Button
+                      [text]="busy() === 'passkey' ? 'Waiting for your device...' : 'Register passkey'"
+                      class="pill-button pill-orange"
+                      [isEnabled]="busy() === null"
+                      (tap)="registerPasskey()"
+                    ></Button>
+                  </StackLayout>
+                } @else {
+                  <!-- Web: "can't create passkeys" note where the device lacks support. -->
+                  <Label
+                    text="This device can't create passkeys. Register one on the GuroKonekt website, then come back and tap Check again."
+                    class="mt-3 text-sm text-red-600"
+                    textWrap="true"
+                  ></Label>
+                  <StackLayout orientation="horizontal" class="mt-4">
+                    <Button text="Open website" class="pill-button pill-orange mr-3" (tap)="openWebSetup()"></Button>
+                    <Button text="Check again" class="pill-button pill-outline" [isEnabled]="!isLoading()" (tap)="load()"></Button>
+                  </StackLayout>
+                }
               }
             </StackLayout>
           }

@@ -137,6 +137,8 @@
           <gk-auth-provider-button
             provider="passkey"
             text="Sign in with a passkey"
+            loadingText="Waiting for your passkey..."
+            [loading]="activeMethod() === 'passkey'"
             [disabled]="isBusy()"
             (pressed)="signInWithPasskey()"
           ></gk-auth-provider-button>

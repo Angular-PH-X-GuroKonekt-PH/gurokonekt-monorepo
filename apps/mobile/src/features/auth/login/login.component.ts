@@ -4,6 +4,7 @@ import { NativeScriptCommonModule, NativeScriptFormsModule, RouterExtensions } f
 import { Page, Utils } from '@nativescript/core';
 import { environment } from '../../../environments/environment';
 import { AuthApiService } from '../../../core/auth/auth-api.service';
+import { PasskeyService } from '../../../core/auth/passkey.service';
 import { PostLoginService } from '../../../core/auth/post-login.service';
 import { GoogleAuthService, GoogleSignInUnavailableError } from '../../../core/auth/google-auth.service';
 import { RegistrationStore } from '../../../core/auth/registration.store';
@@ -12,7 +13,7 @@ import { AuthProviderButtonComponent } from '../../../shared/ui/auth-provider-bu
 import { TextFieldComponent } from '../../../shared/ui/text-field.component';
 import { ToastService } from '../../../shared/ui/toast.service';
 
-type SignInMethod = 'password' | 'google';
+type SignInMethod = 'password' | 'google' | 'passkey';
 
 /** Mirrors apps/web/src/app/core/auth/pages/login-page (copy, order and styling). */
 @Component({
@@ -27,6 +28,7 @@ export class LoginComponent {
   private readonly router = inject(RouterExtensions);
   private readonly authApi = inject(AuthApiService);
   private readonly googleAuth = inject(GoogleAuthService);
+  private readonly passkeys = inject(PasskeyService);
   private readonly postLogin = inject(PostLoginService);
   private readonly registrationStore = inject(RegistrationStore);
   private readonly toast = inject(ToastService);
@@ -104,12 +106,30 @@ export class LoginComponent {
     }
   }
 
-  protected signInWithPasskey(): void {
-    // Passkeys need the platform credential manager, which the app doesn't use yet.
-    this.toast.info(
-      'Passkey sign-in is coming to the app soon. Please sign in with your email or Google for now.',
-      'Passkey sign-in',
-    );
+  /** Web passkey-sign-in-button: the device offers its GuroKonekt passkeys. */
+  protected async signInWithPasskey(): Promise<void> {
+    if (this.isBusy()) return;
+
+    this.startAttempt('passkey');
+    try {
+      const result = await this.passkeys.signIn();
+      switch (result.status) {
+        case 'done':
+          await this.postLogin.signedIn(result.data);
+          break;
+        case 'cancelled':
+          this.toast.info('You can try again or sign in another way.', 'Passkey sign-in cancelled');
+          break;
+        case 'unsupported':
+          this.showError("Passkey sign-in isn't supported on this browser or device.");
+          break;
+        case 'failed':
+          this.showError(result.message);
+          break;
+      }
+    } finally {
+      this.activeMethod.set(null);
+    }
   }
 
   protected navigateToRegister(): void {
