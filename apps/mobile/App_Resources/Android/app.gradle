@@ -12,6 +12,9 @@ android {
   defaultConfig {
     minSdkVersion 23
     targetSdkVersion 34
+    // CI sets these from the release tag (v1.2.0-mobile → 1.2.0) and run number; local builds keep the defaults.
+    versionCode((System.getenv("GK_VERSION_CODE") ?: "10000") as int)
+    versionName(System.getenv("GK_VERSION_NAME") ?: "1.0")
     generatedDensities = []
   }
 

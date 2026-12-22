@@ -59,3 +59,10 @@ apps/api/.env.prod
 apps/api/.env.test
 # Local-only Docker stack (see deploy/local/compose.yaml)
 /deploy/local/
+
+# Mobile signing keys (never commit)
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.p8

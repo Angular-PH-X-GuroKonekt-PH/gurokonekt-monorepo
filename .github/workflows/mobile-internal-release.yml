@@ -1,0 +1,248 @@
+# Builds the mobile app and publishes it for internal testers when a release tag is
+# pushed: Android → Google Play internal testing, iOS → TestFlight
+# (iOS is skipped until the repo variable IOS_RELEASE_ENABLED is 'true').
+#   v1.2.0-mobile   → test environment (src/environments/environment.ts)
+#   release-v1.2.0  → prod environment (src/environments/environment.prod.ts)
+# One-time setup and the secrets this needs: apps/mobile/RELEASING.md
+name: Mobile internal release
+
+on:
+  push:
+    # TEMPORARY: test the pipeline on every push to this branch (test env, version 0.0.<run>).
+    # Remove this `branches` entry once a run succeeds; then only tags trigger releases.
+    branches:
+      - feat/setup-mobile-app
+    tags:
+      - '*-mobile'
+      - 'release-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build, e.g. v1.2.0-mobile (test) or release-v1.2.0 (prod)'
+        required: true
+
+concurrency:
+  group: mobile-release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  NATIVESCRIPT_CLI_VERSION: '9.1.2'
+
+jobs:
+  version:
+    name: Read version from tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.parse.outputs.tag }}
+      version_name: ${{ steps.parse.outputs.version_name }}
+      build_number: ${{ steps.parse.outputs.build_number }}
+      environment: ${{ steps.parse.outputs.environment }}
+      env_replace: ${{ steps.parse.outputs.env_replace }}
+    steps:
+      - name: Parse tag
+        id: parse
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          IS_BRANCH: ${{ github.ref_type == 'branch' && github.event_name == 'push' }}
+        run: |
+          if [[ "$IS_BRANCH" == "true" ]]; then
+            # Branch push (temporary test trigger): test environment, build this commit.
+            ENVIRONMENT=test
+            ENV_REPLACE=
+            VERSION_NAME="0.0.${{ github.run_number }}"
+            TAG="${{ github.sha }}"
+          elif [[ "$TAG" =~ ^release-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            ENVIRONMENT=prod
+            # Swaps environment.ts for environment.prod.ts in the webpack build.
+            ENV_REPLACE=--env.replace=./src/environments/environment.ts:./src/environments/environment.prod.ts
+          elif [[ "$TAG" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+)-mobile$ ]]; then
+            ENVIRONMENT=test
+            ENV_REPLACE=
+          else
+            echo "::error::Tag '$TAG' must look like v1.2.0-mobile (test) or release-v1.2.0 (prod)"
+            exit 1
+          fi
+          VERSION_NAME="${VERSION_NAME:-${BASH_REMATCH[1]}}"
+          # The Android manifest starts at 10000, so every upload is higher than any earlier build.
+          BUILD_NUMBER=$((10000 + ${{ github.run_number }}))
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "environment=$ENVIRONMENT" >> "$GITHUB_OUTPUT"
+          echo "env_replace=$ENV_REPLACE" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION_NAME (build $BUILD_NUMBER) with the $ENVIRONMENT environment" >> "$GITHUB_STEP_SUMMARY"
+
+  android:
+    name: Android → Play internal testing
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GK_VERSION_NAME: ${{ needs.version.outputs.version_name }}
+      GK_VERSION_CODE: ${{ needs.version.outputs.build_number }}
+      ENV_REPLACE: ${{ needs.version.outputs.env_replace }}
+      AAB_PATH: apps/mobile/dist/gurokonekt-${{ needs.version.outputs.environment }}-${{ needs.version.outputs.version_name }}-${{ needs.version.outputs.build_number }}.aab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm install --global nativescript@${{ env.NATIVESCRIPT_CLI_VERSION }}
+          ns --version
+
+      - name: Type check
+        run: |
+          npx tsc -p apps/mobile/tsconfig.app.json --noEmit
+          npx ngc -p apps/mobile/tsconfig.app.json --noEmit
+
+      - name: Restore upload keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 is missing (see apps/mobile/RELEASING.md)"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build release bundle
+        working-directory: apps/mobile
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p dist
+          ns build android --release --aab --env.production --env.uglify $ENV_REPLACE \
+            --key-store-path "$RUNNER_TEMP/upload.jks" \
+            --key-store-password "$KEYSTORE_PASSWORD" \
+            --key-store-alias "$KEY_ALIAS" \
+            --key-store-alias-password "$KEY_PASSWORD" \
+            --copy-to "../../$AAB_PATH"
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aab-${{ needs.version.outputs.environment }}-${{ needs.version.outputs.version_name }}-${{ needs.version.outputs.build_number }}
+          path: ${{ env.AAB_PATH }}
+          retention-days: 14
+
+      - name: Upload to Play internal testing
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.gurokonekt.mobile
+          releaseFiles: ${{ env.AAB_PATH }}
+          releaseName: ${{ needs.version.outputs.version_name }} (${{ needs.version.outputs.build_number }}) ${{ needs.version.outputs.environment }}
+          track: internal
+          # 'draft' while the Play app itself is still a draft; 'completed' afterwards.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  ios:
+    name: iOS → TestFlight
+    needs: version
+    if: vars.IOS_RELEASE_ENABLED == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.version_name }}
+      BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
+      ENV_REPLACE: ${{ needs.version.outputs.env_replace }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm install --global nativescript@${{ env.NATIVESCRIPT_CLI_VERSION }}
+
+      - name: Import signing certificate and profile
+        env:
+          CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/release.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          echo "$CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          PROFILE="$RUNNER_TEMP/release.mobileprovision"
+          echo "$PROFILE_BASE64" | base64 --decode > "$PROFILE"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin <<< "$(security cms -D -i "$PROFILE")")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          echo "PROFILE_UUID=$UUID" >> "$GITHUB_ENV"
+
+      - name: Set version
+        working-directory: apps/mobile/App_Resources/iOS
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION_NAME" Info.plist \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $VERSION_NAME" Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" Info.plist \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_NUMBER" Info.plist
+
+      - name: Build release IPA
+        working-directory: apps/mobile
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          mkdir -p dist
+          ns build ios --release --for-device --env.production --env.uglify $ENV_REPLACE \
+            --team-id "$APPLE_TEAM_ID" \
+            --provision "$PROFILE_UUID" \
+            --copy-to dist/gurokonekt.ipa
+
+      - name: Keep the IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-${{ needs.version.outputs.environment }}-${{ needs.version.outputs.version_name }}-${{ needs.version.outputs.build_number }}
+          path: apps/mobile/dist/gurokonekt.ipa
+          retention-days: 14
+
+      - name: Upload to TestFlight
+        uses: apple-actions/upload-testflight-build@v1
+        with:
+          app-path: apps/mobile/dist/gurokonekt.ipa
+          issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          api-private-key: ${{ secrets.APP_STORE_CONNECT_KEY }}
+
+      - name: Remove signing files
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
+          rm -f "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/release.mobileprovision"
