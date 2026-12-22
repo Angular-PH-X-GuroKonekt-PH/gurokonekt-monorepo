@@ -134,7 +134,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           mkdir -p dist
-          ns build android --release --aab --env.production --env.uglify $ENV_REPLACE \
+          ns build android --release --aab --compileSdk 36 --env.production --env.uglify $ENV_REPLACE \
             --key-store-path "$RUNNER_TEMP/upload.jks" \
             --key-store-password "$KEYSTORE_PASSWORD" \
             --key-store-alias "$KEY_ALIAS" \
