@@ -109,6 +109,12 @@ jobs:
           npm install --global nativescript@${{ env.NATIVESCRIPT_CLI_VERSION }}
           ns --version
 
+      - name: Install Android emulator package
+        # NativeScript's environment check fails without it, even for release builds.
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator > /dev/null
+          ls "$ANDROID_HOME/emulator/emulator"
+
       - name: Type check
         run: |
           npx tsc -p apps/mobile/tsconfig.app.json --noEmit
